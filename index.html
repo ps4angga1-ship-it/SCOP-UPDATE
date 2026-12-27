@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SCOP: Sales Control and Order Performance</title>
+<meta name="theme-color" content="#0f6e56">
+<meta name="apple-mobile-web-app-title" content="SCOP">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{--bg:#f4f5f2;--sf:#fff;--tx:#18201c;--mt:#66706a;--ln:#dde1db;--ac:#0f6e56;--acb:#e1f5ee;--co:#0f6e56;--cob:#e1f5ee;--ot:#854f0b;--otb:#faeeda;--bv:#3c3489;--bvb:#eeedfe;--rd:#a32d2d;--rdb:#fcebeb;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141815;--sf:#1e2420;--tx:#eceee9;--mt:#9aa39d;--ln:#333b36;--ac:#5dcaa5;--acb:#04342c;--co:#9fe1cb;--cob:#085041;--ot:#fac775;--otb:#412402;--bv:#cecbf6;--bvb:#26215c;--rd:#f09595;--rdb:#501313;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#141815;--sf:#1e2420;--tx:#eceee9;--mt:#9aa39d;--ln:#333b36;--ac:#5dcaa5;--acb:#04342c;--co:#9fe1cb;--cob:#085041;--ot:#fac775;--otb:#412402;--bv:#cecbf6;--bvb:#26215c;--rd:#f09595;--rdb:#501313;color-scheme:dark}
+[hidden]{display:none!important}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums;max-width:560px;margin:0 auto;padding-bottom:84px}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding:12px 14px 8px;border-bottom:1px solid var(--ln)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:6}
+h1{font-size:18px;margin:0 0 8px;font-weight:600}
+.pg{padding:12px 14px}
+input,select,button{font:inherit;color:var(--tx)}
+input[type=text],input[type=number],select{background:var(--sf);border:1px solid var(--ln);border-radius:8px;padding:10px 12px;width:100%}
+input:focus,select:focus,button:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
+button{background:var(--sf);border:1px solid var(--ln);border-radius:8px;padding:9px 14px;cursor:pointer}
+button.p{background:var(--ac);border-color:var(--ac);color:var(--bg);font-weight:600}
+.nav{position:fixed;left:0;right:0;bottom:0;display:flex;max-width:560px;margin:0 auto;background:var(--sf);border-top:1px solid var(--ln);padding-bottom:env(safe-area-inset-bottom,0px);z-index:7}
+.nav button{flex:1;font-size:13px;border:0;border-radius:0;padding:14px 0;background:none;color:var(--mt)}
+.nav button.on{color:var(--ac);font-weight:600;box-shadow:inset 0 3px 0 var(--ac)}
+.card{background:var(--sf);border:1px solid var(--ln);border-radius:10px;padding:12px;margin-bottom:10px}
+.mt{color:var(--mt);font-size:13px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.chip{border-radius:999px;padding:6px 12px;font-size:13px}
+.chip.on{background:var(--acb);border-color:var(--ac);color:var(--ac)}
+.tag{font-size:11px;padding:2px 8px;border-radius:999px;font-weight:600}
+.t-core{background:var(--cob);color:var(--co)}.t-others{background:var(--otb);color:var(--ot)}.t-v1{background:var(--bvb);color:var(--bv)}
+.sr{padding:11px 12px;border-top:1px solid var(--ln);cursor:pointer;display:flex;justify-content:space-between;gap:8px}
+.row{padding:12px 0;border-top:1px solid var(--ln)}
+.lgw{position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;flex-direction:column;justify-content:center;padding:24px;max-width:560px;margin:0 auto}
+.fb{display:block;text-align:center;padding:14px;border:1.5px dashed var(--ac);border-radius:8px;color:var(--ac);font-weight:600;cursor:pointer;margin:8px 0}
+.fx{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;clip:rect(0 0 0 0)}
+details{margin-top:8px}summary{cursor:pointer;padding:6px 0}
+textarea.pa{width:100%;background:var(--sf);color:var(--tx);border:1px solid var(--ln);border-radius:8px;padding:8px;font:12px/1.4 ui-monospace,monospace;margin:6px 0}
+.gh{display:flex;justify-content:space-between;gap:8px;padding:8px 12px;background:var(--bg);border-top:1px solid var(--ln);font-size:13px;font-weight:600}
+.ref{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:8px 0;text-align:center}
+.ref div{background:var(--bg);border-radius:6px;padding:4px 2px}
+.ref b{display:block;font-size:14px;font-weight:600}.ref span{font-size:11px;color:var(--mt)}
+.ref .hi{background:var(--acb)}.ref .hi span{color:var(--ac)}
+.qty{display:flex;align-items:center;gap:6px}
+.qty button{width:44px;height:44px;padding:0;font-size:20px}
+.qty input{text-align:center;font-size:18px;font-weight:600;height:44px;padding:0}
+.bar{height:8px;background:var(--ln);border-radius:4px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--ac)}
+.sum{position:fixed;left:0;right:0;bottom:calc(49px + env(safe-area-inset-bottom,0px));max-width:560px;margin:0 auto;background:var(--tx);color:var(--bg);display:flex;justify-content:space-between;padding:10px 16px;z-index:7}
+.sum b{font-size:17px;display:block}.sum span{font-size:12px;opacity:.75}
+.err{color:var(--rd);background:var(--rdb);border-radius:8px;padding:10px;font-size:14px;margin-top:8px}
+.ok{color:var(--ac);background:var(--acb);border-radius:8px;padding:10px;font-size:14px;margin-top:8px}
+.m{display:grid;grid-template-columns:1fr 64px 84px 118px;gap:6px;align-items:center;padding:6px 0;border-top:1px solid var(--ln);font-size:13px}
+.m input,.m select{padding:6px;font-size:13px}
+code{background:var(--bg);padding:1px 5px;border-radius:4px;font-size:12px}
+</style>
+</head>
+<body>
+<div class="top"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h1 id="ttl">SCOP</h1><div style="text-align:right;margin-bottom:8px"><button id="out" hidden style="padding:4px 10px;font-size:12px;white-space:nowrap"></button><div id="syn" style="font-size:11px;color:var(--mt);margin-top:2px"></div></div></div><div id="tb"></div></div>
+
+<div id="v-order" class="pg"></div>
+
+<div id="v-imp" class="pg" hidden>
+<div class="card">
+<b>Import sales plan mingguan</b>
+<p class="mt">Pilih file Excel (.xlsx) atau .csv dari supervisor. Satu baris = satu toko untuk satu brand.</p>
+<label class="fb" for="fi">Pilih file Excel</label><input type="file" id="fi" accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv" class="fx">
+<button class="p" id="demo" style="width:100%;margin-top:6px">Coba dengan data contoh</button>
+<details open><summary class="mt"><b>Atau tempel data dari Excel</b> (jalur tanpa pilih file)</summary><textarea id="pp" class="pa" rows="5" placeholder="Salin semua sel dari Excel (termasuk baris judul), lalu tempel di sini"></textarea><button class="p" id="pb1" style="width:100%">Proses tempelan sales plan</button></details><div id="st1"></div><div id="msg"></div>
+</div>
+<div class="card">
+<b>Kolom yang dibaca</b>
+<p class="mt" style="margin:6px 0 0">Kolom yang dibaca: <code>Customer Code</code> <code>Customer Name</code> <code>Hari Kiriman</code> <code>BRAND</code> <code>Cluster Brand</code> <code>ACT W-1</code> <code>Avg L4W</code> <code>PLAN STK</code>. Semua angka dalam stick. Hari Kiriman boleh dua hari, misalnya Senin, Kamis.</p>
+</div>
+<div class="card"><b>Jadwal kunjungan per hari (opsional)</b><p class="mt">Kalau kolom hari sudah ada di file sales plan, tidak perlu ini. Kalau terpisah, import file berisi <code>Customer Code</code> dan <code>Hari Kiriman</code> (Senin sampai Minggu).</p><label class="fb" for="fj">Pilih file Excel</label><input type="file" id="fj" accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv" class="fx"><div id="jmsg"></div></div>
+<div class="card"><b>Paket data per teritori</b><p class="mt" style="margin:4px 0 8px">Setelah import, buat paket tiap teritori lalu kirim lewat WhatsApp ke sales teritori itu.</p><div id="pkl"></div></div>
+<button id="clr" style="width:100%;color:var(--rd)">Hapus sales plan dan order</button>
+</div>
+
+<div id="v-hrg" class="pg" hidden>
+<div class="card"><b>Import harga by brand</b><p class="mt">Pilih file Excel (.xlsx) atau .csv berisi kode brand dan harga per bungkus. Harga otomatis terhubung ke kode brand yang sama di menu Order.</p><select id="hu" style="margin:6px 0"><option value="bks">Harga di file per bungkus</option><option value="btg">Harga di file per batang</option></select><label class="fb" for="fh">Pilih file Excel</label><input type="file" id="fh" accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv" class="fx"><details open><summary class="mt"><b>Atau tempel data dari Excel</b> (jalur tanpa pilih file)</summary><textarea id="ph" class="pa" rows="5" placeholder="Salin semua sel dari Excel (termasuk baris judul), lalu tempel di sini"></textarea><button class="p" id="pb2" style="width:100%">Proses tempelan harga</button></details><div id="hmsg"></div><p class="mt" style="margin:8px 0 0">Kolom yang dibaca: <code>KODE BRAND</code> dan <code>BKS BARU</code> (harga per bungkus).</p></div>
+<div id="hsv"></div>
+<div class="card"><b>Master brand</b><p class="mt">Atur kategori, isi per bungkus, dan harga per bungkus tiap brand. Tersimpan otomatis.</p><div id="mb"></div></div>
+<button id="clh" style="width:100%;color:var(--rd)">Hapus semua harga</button>
+</div>
+<div id="v-mon" class="pg" hidden></div>
+<div id="v-l1w" class="pg" hidden></div>
+<div id="v-sum" class="pg" hidden></div>
+<div id="sum" class="sum" hidden></div>
+<div id="lg" class="lgw"><div style="text-align:center;font-size:44px">📋</div><h1 style="text-align:center;margin:8px 0 2px;font-size:34px;letter-spacing:2px">SCOP</h1><p style="text-align:center;margin:0 0 4px;font-weight:600">Sales Control and Order Performance</p><div id="lgt"></div><div id="lgp" hidden style="margin-top:12px"><div class="mt" id="lgpl" style="text-align:center;margin-bottom:6px"></div><input type="password" id="lgpi" inputmode="numeric" placeholder="PIN" autocomplete="off" style="text-align:center;font-size:18px"><button class="p" id="lgpb" style="width:100%;margin-top:8px">Masuk</button></div><div style="text-align:center;margin-top:18px"><button id="lgv" style="font-size:13px;padding:6px 14px">Supervisor</button></div><div id="lgs" hidden style="margin-top:10px"><input type="text" id="lge" placeholder="Email supervisor" autocomplete="username" style="margin-bottom:6px"><input type="password" id="lgw" placeholder="Kata sandi" autocomplete="current-password"><button class="p" id="lgsb" style="width:100%;margin-top:8px">Masuk supervisor</button></div><div id="lgm"></div></div>
+<div class="nav"><button id="n1" class="on">Order</button><button id="n2">Import Plan</button><button id="n3">Import Harga</button><button id="n6" hidden>Monitoring</button><button id="n4">L1W Actual</button><button id="n5">Summary</button></div>
+
+<script>
+var S={stores:{},brands:{}},V=null,O={},cur=null,cat='all',bq='',sq='',tab='order';
+var $=function(i){return document.getElementById(i)};
+var fmt=function(n){return Math.round(n).toLocaleString('id-ID')};
+var rp=function(n){return 'Rp '+fmt(n)};var vr=function(n){return (n>0?'+':n<0?'-':'')+fmt(Math.abs(n))};var vc=function(n){return n<0?'var(--rd)':'var(--ac)'};var bk=function(s,i,ng){var v=(ng?s:Math.max(0,s))/(i||1);return Number.isInteger(v)?fmt(v):(Math.round(v*10)/10).toLocaleString('id-ID')};
+var esc=function(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+var CL={core:'Core',others:'Others',v1:'V2'};
+function load(){try{var a=localStorage.getItem('to_s'),b=localStorage.getItem('to_o');if(a)S=JSON.parse(a);if(b)O=JSON.parse(b)}catch(e){}}
+function save(){V=null;if(!(CLOUD&&ROLE==='spv')){try{localStorage.setItem('to_s',JSON.stringify(S));localStorage.setItem('to_o',JSON.stringify(O))}catch(e){}}queueSync()}
+var AL={kt:['kodetoko','kdtoko','storecode','kodeoutlet','customercode','kodecustomer','customerid'],nt:['namatoko','toko','namaoutlet','storename','customername','namacustomer','namapelanggan'],kb:['kodebrand','kdbrand','brand','kodeproduk','sku','kode','itemcode','kodebarang'],nb:['namabrand','namaproduk','namasku','namabarang','deskripsi','description'],pl:['salesplan','plan','salesplanstick','sp','planstk','planstick'],l4:['l4w','last4week','last4w','avgl4w','avgl4'],l1:['l1w','last1week','last1w','actw1','actualw1','actw'],sk:['stok','stock','stokminggulalu','stoklw'],ol:['orderminggulalu','orderlw','orderlastweek','order'],kt2:['kategori','kategoribrand','category','cluster','clusterbrand'],hr:['hari','harikunjungan','hk','day','jadwal','jadwalkunjungan','harikiriman','harikirim'],tr:['territory','teritori','kodeteritori','kdteritori'],bl:['baseline','bl'],sg:['clusterarea','clustertoko','klastertoko','kelompoktoko','segmentoko','segmen','tipetoko','kategoritoko'],is:['isi','isiperbungkus','batangperbungkus'],hg:['harga','hargaperbungkus','hargabungkus','hargajual','hargasatuan','hrg','price','hargapack','hargaperpack','het','bksbaru','bks','hargabaru','hargabks']};
+function nk(s){return String(s).toLowerCase().replace(/[^a-z0-9]/g,'')}
+function num(v){if(typeof v==='number')return v;var s=String(v).trim();if(/^-?\d{1,3}(\.\d{3})+(,\d+)?$/.test(s))s=s.replace(/\./g,'').replace(',','.');else s=s.replace(',','.');var n=parseFloat(s);return isNaN(n)?0:n}
+function nc(v){var s=nk(v);if(s.indexOf('core')>-1)return'core';if(s.indexOf('bv')>-1||s.indexOf('below')>-1||s.indexOf('v2')>-1||s.indexOf('v1')>-1)return'v1';return'others'}
+function readRows(wb){return rowsAoa(wb.SheetNames.map(function(sn){return XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,defval:''})}))}
+function rowsAoa(sheets){
+var all=[];Object.keys(AL).forEach(function(k){AL[k].forEach(function(a){all.push(a)})});
+var best=null;
+sheets.forEach(function(a){
+for(var i=0;i<Math.min(a.length,25);i++){
+var sc=a[i].filter(function(c){return c!==''&&all.indexOf(nk(c))>-1}).length;
+if(!best||sc>best.sc)best={sc:sc,a:a,i:i}}});
+if(!best)return[];
+if(best.sc<2)best={sc:0,a:sheets[0],i:0};
+var h=best.a[best.i].map(function(c){return String(c).trim()}),out=[];
+for(var j=best.i+1;j<best.a.length;j++){var r=best.a[j],o={},any=false;h.forEach(function(c,x){if(c){var cv=(r[x]===undefined||r[x]===null)?'':r[x];o[c]=cv;if(cv!=='')any=true}});if(any)out.push(o)}
+return out}
+function aoaText(s){var L=s.replace(/\r/g,'').split('\n').filter(function(l){return l.trim()!==''});if(!L.length)throw new Error('Kotak tempel masih kosong.');var d=L[0].indexOf('\t')>-1?'\t':(L[0].split(';').length>L[0].split(',').length?';':',');return L.map(function(l){return l.split(d).map(function(c){return c.trim().replace(/^"|"$/g,'')})})}
+var gi=function(c){var m=String(c).match(/(\d+)$/);var v=m?parseInt(m[1],10):0;return v>=5&&v<=100?v:12};
+function ingest(rows){
+if(!rows.length)throw new Error('File kosong. Pastikan data ada di sheet pertama.');
+var map={},keys=Object.keys(rows[0]),nks=keys.map(nk);
+Object.keys(AL).forEach(function(k){for(var i=0;i<nks.length;i++){if(AL[k].indexOf(nks[i])>-1){map[k]=keys[i];break}}});
+if(!map.pl){for(var ip=0;ip<nks.length;ip++){if(/^plan/.test(nks[ip])){map.pl=keys[ip];break}}}
+var need=['kt','nt','kb','pl'],miss=need.filter(function(k){return!map[k]});
+if(miss.length)throw new Error('Kolom belum ditemukan: '+miss.map(function(k){return{kt:'Customer Code',nt:'Customer Name',kb:'BRAND',pl:'PLAN STK atau Plan KPS'}[k]}).join(', ')+'. Cek judul kolom di baris pertama.');
+var st={},br=S.demo?{}:(S.brands||{}),n=0;
+rows.forEach(function(r){
+var kt=String(r[map.kt]).trim(),kb=String(r[map.kb]).trim();if(!kt||!kb)return;
+if(!st[kt])st[kt]={kode:kt,nama:String(r[map.nt]).trim(),items:[],hari:[]};if(map.tr&&r[map.tr]&&!st[kt].terr)st[kt].terr=String(r[map.tr]).trim().toUpperCase();if(map.sg&&r[map.sg]&&!st[kt].seg){var sg0=segOf(r[map.sg]);if(sg0)st[kt].seg=sg0}if(map.hr&&r[map.hr]){var hk=String(r[map.hr]).trim();st[kt].hc=st[kt].hc||{};st[kt].hc[hk]=(st[kt].hc[hk]||0)+1}
+st[kt].items.push({b:kb,plan:num(r[map.pl]),l4:num(r[map.l4]),l1:num(r[map.l1]),bl:map.bl?num(r[map.bl]):0,sk:num(r[map.sk]),ol:num(r[map.ol])});n++;
+var o=br[kb]||{kode:kb,nama:kb,kat:'others',isi:gi(kb),harga:0};
+if(map.nb&&r[map.nb])o.nama=String(r[map.nb]).trim();
+if(map.kt2&&r[map.kt2])o.kat=nc(r[map.kt2]);
+if(map.is&&num(r[map.is]))o.isi=num(r[map.is]);
+if(map.hg&&num(r[map.hg]))o.harga=num(r[map.hg]);
+br[kb]=o});
+if(!n)throw new Error('Tidak ada baris data yang terbaca.');
+if(!S.demo)arch();Object.keys(st).forEach(function(k){var hc=st[k].hc;if(hc){var bs=Object.keys(hc).sort(function(a,b){return hc[b]-hc[a]})[0];st[k].hari=nhl(bs)}delete st[k].hc});var hm0=S.hari||{};Object.keys(st).forEach(function(k){if(st[k].hari&&st[k].hari.length)hm0[k]=st[k].hari;else if(hm0[k])st[k].hari=hm0[k]});var sm0=S.segm||{};Object.keys(S.stores||{}).forEach(function(k){if(S.stores[k].seg&&!sm0[k])sm0[k]=S.stores[k].seg});Object.keys(st).forEach(function(k){if(st[k].seg)sm0[k]=st[k].seg;else if(sm0[k])st[k].seg=sm0[k]});S={stores:st,brands:br,hari:hm0,segm:sm0,hov:S.hov,hovInit:S.hovInit,hovV:S.hovV};if(ROLE==='spv')PEND=true;O={};cur=null;dayF=null;save();
+return Object.keys(st).length+' toko dan '+n+' baris brand berhasil diimpor.'}
+function ok(m){$('msg').innerHTML='<div class="ok">'+esc(m)+'</div>'}
+function er(m){$('msg').innerHTML='<div class="err">'+esc(m)+'</div>'}
+$('fi').addEventListener('change',function(e){
+var f=e.target.files[0];if(!f)return;
+var r=new FileReader();
+r.onload=function(){try{var wb=xr(r.result);var rows=readRows(wb);ok(ingest(rows));S.meta={f:f.name};save();render()}catch(x){er(x.message||'File tidak bisa dibaca.')}};
+r.onerror=function(){er('File tidak bisa dibuka. Coba pilih ulang.')};
+r.readAsArrayBuffer(f)});
+$('demo').addEventListener('click',function(){
+var B=[['CB-001','Alpha Merah 12','Core',12,14000],['CB-002','Alpha Putih 16','Core',16,18500],['CB-003','Delta Filter 20','Core',20,23000],['OT-001','Beta Kretek 12','Others',12,13000],['OT-002','Omega Mild 16','Others',16,17500],['BV-001','Gamma Klasik 20','BV1',20,21000]],T=[['T001','Toko Makmur'],['T002','Warung Berkah'],['T003','Kios Sinar Jaya']],rows=[];
+T.forEach(function(t,ti){B.forEach(function(b,bi){var p=(80+bi*40)*(ti+1)*b[3]/2;rows.push({'Kode Toko':t[0],'Nama Toko':t[1],'Kode Brand':b[0],'Nama Brand':b[1],'Kategori':b[2],'Isi':b[3],'Harga':b[4],'Sales Plan':p,'L4W':Math.round(p*0.9),'L1W':Math.round(p*0.8),'Stok':Math.round(p*0.3),'Order Minggu Lalu':Math.round(p*0.75)})})});
+ok(ingest(rows)+' (data contoh)');S.demo=true;save();render()});
+$('clr').addEventListener('click',function(){arm($('clr'),function(){if(!S.demo)arch();if(S.demo)S.brands={};S.stores={};S.demo=false;delete S.meta;O={};cur=null;save();$('msg').innerHTML='';render();ok('Sales plan dan order dihapus. Data harga tetap tersimpan.')})});
+$('clh').addEventListener('click',function(){arm($('clh'),function(){Object.keys(S.brands).forEach(function(k){S.brands[k].harga=0});save();renderHrg();hm('ok','Semua harga dihapus. Sales plan dan order tidak berubah.')})});
+function tabTo(t){tab=t;['order','imp','hrg','l1w','sum','mon'].forEach(function(x,i){$('v-'+x).hidden=x!==t;$('n'+(i+1)).className=x===t?'on':''});window.scrollTo(0,0);render()}
+$('n1').onclick=function(){tabTo('order')};$('n2').onclick=function(){tabTo('imp')};$('n3').onclick=function(){tabTo('hrg')};$('n4').onclick=function(){tabTo('l1w')};$('n5').onclick=function(){tabTo('sum')};$('n6').onclick=function(){tabTo('mon')};
+function bi(k){return S.brands[k]||{kode:k,nama:k,kat:'others',isi:12,harga:0}}
+function calc(k,ag){k=k||cur;
+var s=VS()[k];if(!s)return{plan:0,stk:0,val:0,bks:0,bl:0};
+var o=O[k]||{},r={plan:0,stk:0,val:0,bks:0,bl:0};
+s.items.forEach(function(it){var b=bi(it.b),q=o[it.b]||0;r.plan+=(ag?it.pa:it.plan);r.bl+=(ag?it.ba:it.bl);r.stk+=q*b.isi;r.val+=q*b.harga;r.bks+=q});return r}
+function sumbar(){
+var c=calc();$('sum').hidden=!(cur&&tab==='order');
+var p=c.plan>0?Math.round(c.stk/c.plan*100):0;
+$('sum').innerHTML='<div><span>Total stick</span><b id="s1">'+fmt(c.stk)+'</b></div><div><span>Vs plan</span><b>'+p+'%</b></div><div style="text-align:right"><span>Nilai order</span><b>'+rp(c.val)+'</b></div>';
+var vv=VS()[cur],pw=$('pw');if(pw){if(vv&&vv.n>1){var w1=0,w2=0,w3=0;Object.keys(VS()).forEach(function(i){if(VS()[i].kode===vv.kode){var c2=calc(i,true);w1+=c2.plan;w2+=c2.stk;w3+=c2.val}});pw.textContent='Total minggu ini ('+vv.n+' kunjungan): '+fmt(w2)+' dari '+fmt(w1)+' stick ('+(w1>0?Math.round(w2/w1*100):0)+'%) · '+rp(w3)}else pw.textContent=''}var pb=$('pb');if(pb)pb.style.width=Math.max(0,Math.min(100,p))+'%';var pt=$('pt');if(pt)pt.textContent=fmt(c.stk)+' dari '+fmt(c.plan)+' stick ('+p+'%) · Var '+vr(c.stk-c.plan)+' · '+fmt(c.bks)+' bungkus'}
+function rowCalc(k){var s=VS()[cur],q=(O[cur]||{})[k]||0,b=bi(k);var e=$('rc-'+k);if(e){e.textContent=(q<0?'RETUR: ':'')+q+' bks × '+b.isi+' = '+fmt(q*b.isi)+' stick · '+rp(q*b.harga);e.style.color=q<0?'var(--rd)':'';if(S.kz&&S.kz[k]){e.textContent+=' · SKU kosong gudang, order dikunci 0 (retur boleh)';e.style.color='var(--rd)'}}}
+function renderOrder(){
+var el=$('v-order'),keys=Object.keys(VS());if(cur&&!VS()[cur])cur=null;
+if(!keys.length&&ROLE==='sales'){emptySales();return}
+if(!keys.length){$('ttl').textContent='SCOP';$('tb').innerHTML='';el.innerHTML='<div class="card"><b>Mulai dengan import data</b><p class="mt">1. Import file sales plan dari supervisor.<br>2. Import file daftar harga brand.<br>Setelah itu pilih toko dan mulai input order.</p><button class="p" style="width:100%;margin-bottom:8px" onclick="tabTo(\'imp\')">Import sales plan</button><button style="width:100%" onclick="tabTo(\'hrg\')">Import daftar harga</button></div>';$('sum').hidden=true;return}
+if(!cur){
+$('ttl').textContent='Pilih toko';
+$('tb').innerHTML='<input type="text" id="sq" placeholder="Cari nama atau kode toko" value="'+esc(sq)+'"><div class="chips" id="dc"></div>';
+el.innerHTML=(S.demo?'<div class="ok" style="margin:0 0 10px">Ini data contoh. Import file Excel di tab Import untuk menggantinya.</div>':'')+'<div class="card" id="ta"></div><button class="p" id="wb" style="width:100%;margin-bottom:10px">Salin rekap order ke WhatsApp</button><div id="wa"></div><div id="kz"></div><div id="pk2"></div><div class="card" id="sl" style="padding:0"></div>';
+var draw=function(){
+var ids1=keys.filter(function(k){return cls(VS()[k])!=='2x'}),ids2=keys.filter(function(k){return cls(VS()[k])==='2x'}),d1={};
+ids1.forEach(function(k){d1[VS()[k].hari||'Tanpa hari']=1});
+if(dayF===null||(dayF!=='all'&&dayF!=='2x'&&dayF!=='bl'&&!d1[dayF])||(dayF==='2x'&&!ids2.length)){var td=DN[new Date().getDay()];dayF=d1[td]?td:'all'}
+if(dayF==='bl'){renderDC();KD=[];$('wb').hidden=true;$('ta').innerHTML=blHead();$('sl').innerHTML=blList();var bs=$('bls');if(bs)bs.onchange=function(e){blStore=e.target.value;draw()};return}
+var q=sq.toLowerCase(),h='',lh=null,T={plan:0,stk:0,val:0,bl:0},ag=(dayF==='all'||dayF==='2x'),
+kd=dayF==='all'?keys:(dayF==='2x'?ids2:ids1.filter(function(k){return(VS()[k].hari||'Tanpa hari')===dayF})),
+kk=q?keys:kd,so={},sa={};
+renderDC();KD=kd;$('wb').hidden=false;$('wb').textContent='Salin rekap '+(dayF==='all'?'semua hari':(dayF==='2x'?'toko 2x kiriman':dayF))+' ke WhatsApp';
+kd.forEach(function(k){var c=calc(k,ag);T.plan+=c.plan;T.stk+=c.stk;T.val+=c.val;T.bl+=c.bl;sa[VS()[k].kode]=1;if(c.bks!==0)so[VS()[k].kode]=1});
+var tp=T.plan>0?Math.round(T.stk/T.plan*100):0;
+$('ta').innerHTML='<div class="mt">Pencapaian '+(dayF==='all'?'semua toko':(dayF==='2x'?'Toko 2x Kiriman':dayF))+'</div><div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-size:24px">'+tp+'%</b><span class="mt">'+Object.keys(so).length+' dari '+Object.keys(sa).length+' toko sudah order</span></div><div class="bar"><i style="width:'+Math.max(0,Math.min(100,tp))+'%"></i></div><div style="margin-top:6px;font-weight:600">Baseline '+fmt(T.bl)+' stick</div><div class="mt" style="margin-top:2px">'+fmt(T.stk)+' dari '+fmt(T.plan)+' stick \u00b7 '+rp(T.val)+'</div><div style="margin-top:4px;font-size:14px">Variance <b style="color:'+vc(T.stk-T.plan)+'">'+vr(T.stk-T.plan)+' stick</b></div>';
+var m=function(k){return(VS()[k].nama+k).toLowerCase().indexOf(q)>-1};
+kk.filter(function(k){return cls(VS()[k])!=='2x'&&m(k)}).sort(function(a,b){return hi(a)-hi(b)}).forEach(function(k){var s=VS()[k],c=calc(k),p=c.plan>0?Math.round(c.stk/c.plan*100):0,hn=s.hari||'Tanpa hari';if(hn!==lh){lh=hn;h+=ghead(hn)}
+h+='<div class="sr" data-k="'+esc(k)+'"><div style="flex:1;min-width:0"><div style="display:flex;justify-content:space-between;gap:8px"><b>'+esc(s.nama)+'</b><b style="color:'+(p>=100?'var(--ac)':'var(--tx)')+'">'+p+'%</b></div><div class="mt">'+esc(s.kode)+' \u00b7 <b>Baseline '+fmt(c.bl)+'</b></div><div class="mt">Actual '+fmt(c.stk)+' / Plan '+fmt(c.plan)+' stick \u00b7 Var <b style="color:'+vc(c.stk-c.plan)+'">'+vr(c.stk-c.plan)+'</b></div><div class="bar"><i style="width:'+Math.max(0,Math.min(100,p))+'%"></i></div></div></div>'});
+var st2={};kk.filter(function(k){return cls(VS()[k])==='2x'&&m(k)}).forEach(function(k){(st2[VS()[k].kode]=st2[VS()[k].kode]||[]).push(k)});
+var sk=Object.keys(st2);
+if(sk.length){h+=xhead();
+sk.forEach(function(kode){var vs=st2[kode].sort(function(a,b){return VS()[a].idx-VS()[b].idx}),tot=0,pl=0,bl=0;
+vs.forEach(function(k){var c=calc(k,true);tot+=c.stk;pl+=c.plan;bl+=c.bl});
+var v=tot-pl,p=pl>0?Math.round(tot/pl*100):0;
+h+='<div style="border-top:1px solid var(--ln)"><div style="display:flex;justify-content:space-between;gap:8px;padding:10px 12px 0"><b>'+esc(VS()[vs[0]].nama)+'</b><b style="color:'+(p>=100?'var(--ac)':'var(--tx)')+'">'+p+'%</b></div><div class="mt" style="padding:0 12px 4px">'+esc(kode)+' \u00b7 <b>Baseline '+fmt(bl)+'</b> \u00b7 Sales plan '+fmt(pl)+' stick</div>'+
+vs.map(function(k){var s=VS()[k],c=calc(k);return'<div class="sr" data-k="'+esc(k)+'" style="border-top:1px dashed var(--ln)"><div style="flex:1"><span class="mt">Kunjungan '+(s.idx+1)+' \u00b7 '+esc(s.hari)+'</span><div>Actual <b>'+fmt(c.stk)+'</b> stick</div></div><span class="mt">Input \u203a</span></div>'}).join('')+
+'<div style="padding:8px 12px 12px;border-top:1px solid var(--ln)"><div style="display:flex;justify-content:space-between"><span>Total actual <b>'+fmt(tot)+'</b></span><b style="color:'+vc(v)+'">Var '+vr(v)+'</b></div><div class="bar"><i style="width:'+Math.max(0,Math.min(100,p))+'%;background:'+(v<0?'var(--rd)':'var(--ac)')+'"></i></div></div></div>'})}
+$('sl').innerHTML=h||'<div class="sr mt">Toko tidak ditemukan</div>'};
+draw();
+renderKZ();renderPK2();$('wb').onclick=function(){showWA(KD)};$('sq').oninput=function(e){sq=e.target.value;draw()};
+$('sl').onclick=function(e){var r=e.target.closest('.sr');if(r&&r.dataset.k){cur=r.dataset.k;cat='all';bq='';render()}};
+$('sum').hidden=true;return}
+var s=VS()[cur];$('ttl').textContent=s.nama+(s.n>1?' · '+s.hari:'');
+$('tb').innerHTML='<div style="display:flex;gap:8px"><button id="bk">Ganti toko</button><input type="text" id="bq" placeholder="Cari brand" value="'+esc(bq)+'"></div><div class="chips" id="ch"></div>';
+var cs=[['all','Semua'],['core','Core'],['others','Others'],['v1','V2']];
+$('ch').innerHTML=cs.map(function(c){return'<button class="chip'+(cat===c[0]?' on':'')+'" data-c="'+c[0]+'">'+c[1]+'</button>'}).join('');
+$('ch').onclick=function(e){var c=e.target.dataset.c;if(c){cat=c;renderOrder()}};
+$('bk').onclick=function(){cur=null;sq='';render()};
+$('bq').oninput=function(e){bq=e.target.value;list()};
+el.innerHTML='<div class="card"><div style="font-weight:600">Baseline toko '+fmt(storeBl(s.kode))+' stick</div><div class="mt" style="margin-top:4px">'+(s.n>1?(s.idx>0?'Target kunjungan '+s.hari+' (sisa plan setelah kunjungan sebelumnya)':'Target kunjungan '+s.hari+' (100% plan mingguan)'):'Target toko minggu ini')+'</div><div id="pt" style="font-weight:600"></div><div id="pw" class="mt" style="margin-top:4px"></div><div class="mt" style="margin-top:4px">Retur: isi jumlah minus atau tekan ±. Retur hanya memotong order (pencapaian dan nilai rupiah). Sales plan tidak berubah.</div><div class="bar"><i id="pb"></i></div><button id="wb" style="width:100%;margin-top:10px">Salin order toko ini ke WhatsApp</button><button id="rs" style="width:100%;margin-top:8px;color:var(--rd)">Reset order kunjungan ini</button><div id="wa"></div></div><div class="card" id="bl" style="padding:2px 12px"></div>';
+list();
+$('wb').onclick=function(){showWA([cur])};$('rs').onclick=function(){arm($('rs'),function(){delete O[cur];save();$('wa').innerHTML='';list()})};
+function list(){
+var o=O[cur]||{},h='',q=bq.toLowerCase();
+s.items.forEach(function(it){var b=bi(it.b);
+if((cat==='all'||b.kat===cat)&&(b.nama+it.b).toLowerCase().indexOf(q)>-1){
+h+='<div class="row"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div><b>'+esc(it.b)+'</b> <span class="mt">'+esc(b.nama)+'</span>'+(S.kz&&S.kz[it.b]?' <span class="tag" style="background:var(--rdb);color:var(--rd)">KOSONG</span>':'')+'</div><span class="tag t-'+b.kat+'">'+CL[b.kat]+'</span></div>'+
+'<div class="mt">Isi '+b.isi+' · '+rp(b.harga)+'/bks</div>'+
+'<div class="ref" style="grid-template-columns:repeat(4,1fr)"><div class="hi"><b>'+bk(it.plan,b.isi,1)+'</b><span>'+(s.idx>0?'Sisa PLAN STK':'PLAN STK')+' (bks)</span></div><div><b>'+bk(it.bl,b.isi)+'</b><span>Baseline (bks)</span></div><div><b>'+bk(it.l4,b.isi)+'</b><span>Avg L4W (bks)</span></div><div><b>'+bk(it.l1,b.isi)+'</b><span>ACT W-1 (bks)</span></div></div>'+
+'<div class="qty"><button data-k="'+esc(it.b)+'" data-d="-1" aria-label="Kurangi">-</button><input type="number" step="1" data-k="'+esc(it.b)+'" value="'+(o[it.b]||'')+'" placeholder="0" aria-label="Bungkus '+esc(it.b)+'"><button data-k="'+esc(it.b)+'" data-d="1" aria-label="Tambah">+</button><button data-k="'+esc(it.b)+'" data-d="s" aria-label="Ubah jadi retur atau sebaliknya">±</button><button data-k="'+esc(it.b)+'" data-d="x" aria-label="Hapus order brand ini" style="color:var(--rd);margin-left:auto">✕</button></div>'+
+'<div class="mt" id="rc-'+esc(it.b)+'" style="margin-top:6px"></div></div>'}});
+$('bl').innerHTML=h||'<div class="row mt">Brand tidak ditemukan</div>';
+s.items.forEach(function(it){rowCalc(it.b)});sumbar()}
+$('bl').onclick=function(e){var k=e.target.dataset.k,d=e.target.dataset.d;if(!k||!d)return;O[cur]=O[cur]||{};var nv=d==='x'?0:(d==='s'?-(O[cur][k]||0):(O[cur][k]||0)+parseInt(d,10));if(S.kz&&S.kz[k]&&nv>0)nv=0;O[cur][k]=nv;save();var i=$('bl').querySelector('input[data-k="'+k+'"]');if(i)i.value=O[cur][k]||'';rowCalc(k);sumbar()};
+$('bl').oninput=function(e){var k=e.target.dataset.k;if(!k||e.target.tagName!=='INPUT')return;var v=parseInt(e.target.value,10);O[cur]=O[cur]||{};var nv=isNaN(v)?0:v;if(S.kz&&S.kz[k]&&nv>0){nv=0;e.target.value=''}O[cur][k]=nv;save();rowCalc(k);sumbar()};$('bl').addEventListener('focusin',function(e){if(e.target.tagName==='INPUT'&&e.target.select)e.target.select()})}
+function renderImp(){renderPkl();$('ttl').textContent='Import sales plan';$('tb').innerHTML='';$('sum').hidden=true;
+var ks=Object.keys(S.stores),nb=0;ks.forEach(function(k){nb+=S.stores[k].items.length});
+$('st1').innerHTML=ks.length?'<div class="ok" style="margin-top:8px">Data aktif: '+ks.length+' toko, '+nb+' baris brand'+(S.meta?' dari file '+esc(S.meta.f):'')+'</div>':'<div class="mt" style="margin-top:8px">Belum ada data sales plan.</div>'}
+function renderHrg(){
+$('ttl').textContent='Harga brand';$('tb').innerHTML='';
+var ks=Object.keys(S.brands),h='';
+if(!ks.length)h='<p class="mt">Belum ada brand. Import file dulu.</p>';
+else{h='<div class="m mt" style="border:0"><span>Brand</span><span>Isi</span><span>Harga/bks</span><span>Kategori</span></div>';
+ks.forEach(function(k){var b=S.brands[k];h+='<div class="m"><span><b>'+esc(k)+'</b><br><span class="mt">'+esc(b.nama)+'</span></span><input type="number" min="1" data-k="'+esc(k)+'" data-f="isi" value="'+b.isi+'"><input type="number" min="0" data-k="'+esc(k)+'" data-f="harga" value="'+b.harga+'"><select data-k="'+esc(k)+'" data-f="kat"><option value="core"'+(b.kat==='core'?' selected':'')+'>Core</option><option value="others"'+(b.kat==='others'?' selected':'')+'>Others</option><option value="v1"'+(b.kat==='v1'?' selected':'')+'>V2</option></select></div>'})}
+var z=ks.filter(function(k){return!(S.brands[k].harga>0)}).length;$('mb').innerHTML=(z?'<div class="err" style="margin:0 0 8px">'+z+' dari '+ks.length+' brand belum punya harga.</div>':(ks.length?'<div class="ok" style="margin:0 0 8px">Semua '+ks.length+' brand sudah punya harga.</div>':''))+h;$('sum').hidden=true;renderHsv()}
+$('mb').addEventListener('change',function(e){var k=e.target.dataset.k,f=e.target.dataset.f;if(!k||!f)return;var v=f==='kat'?e.target.value:Math.max(f==='isi'?1:0,num(e.target.value));S.brands[k][f]=v;save()});
+function hm(c,m){$('hmsg').innerHTML='<div class="'+c+'">'+esc(m)+'</div>'}
+function ingestHarga(rows){
+if(!rows.length)throw new Error('File kosong. Pastikan data ada di sheet pertama.');
+var keys=Object.keys(rows[0]),nks=keys.map(nk),m={};
+Object.keys(AL).forEach(function(k){for(var i=0;i<nks.length;i++){if(AL[k].indexOf(nks[i])>-1){m[k]=keys[i];break}}});
+if(!m.kb||!m.hg)throw new Error('Kolom belum ditemukan: '+[!m.kb?'KODE BRAND':'',!m.hg?'BKS BARU':''].filter(Boolean).join(', ')+'. Cek judul kolom di baris pertama.');
+var br=S.brands,n=0,nw=0;
+rows.forEach(function(r){var kb=String(r[m.kb]).trim();if(!kb)return;
+var o=br[kb];if(!o){o=br[kb]={kode:kb,nama:kb,kat:'others',isi:gi(kb),harga:0};nw++}
+var hv=num(r[m.hg]);
+if(m.nb&&r[m.nb])o.nama=String(r[m.nb]).trim();
+if(m.kt2&&r[m.kt2])o.kat=nc(r[m.kt2]);
+if(m.is&&num(r[m.is]))o.isi=num(r[m.is]);o.harga=hv*($('hu').value==='btg'?o.isi:1);
+n++});
+if(!n)throw new Error('Tidak ada baris data yang terbaca.');
+save();
+var used={};Object.keys(S.stores).forEach(function(k){S.stores[k].items.forEach(function(it){used[it.b]=1})});
+var cnt=Object.keys(used).filter(function(b){return!(br[b]&&br[b].harga>0)}).length;
+return n+' harga brand diperbarui.'+(nw?' '+nw+' brand baru belum ada di sales plan.':'')+(cnt?' '+cnt+' brand di sales plan masih tanpa harga.':' Semua brand di sales plan sudah punya harga.')}
+$('fh').addEventListener('change',function(e){
+var f=e.target.files[0];if(!f)return;
+var r=new FileReader();
+r.onload=function(){try{var wb=xr(r.result);var rows=readRows(wb);var msg=ingestHarga(rows);renderHrg();hm('ok',msg)}catch(x){hm('err',x.message||'File tidak bisa dibaca.')}};
+r.onerror=function(){hm('err','File tidak bisa dibuka. Coba pilih ulang.')};
+r.readAsArrayBuffer(f)});
+$('pb1').addEventListener('click',function(){try{var rows=rowsAoa([aoaText($('pp').value)]);ok(ingest(rows));S.meta={f:'tempelan'};save();render()}catch(x){er(x.message||'Data tidak terbaca.')}});
+$('pb2').addEventListener('click',function(){try{var msg=ingestHarga(rowsAoa([aoaText($('ph').value)]));renderHrg();hm('ok',msg)}catch(x){hm('err',x.message||'Data tidak terbaca.')}});
+['fi','fh','fj'].forEach(function(id){$(id).addEventListener('change',function(e){var f=e.target.files[0],l=document.querySelector('label[for='+id+']');if(f&&l)l.textContent='File dipilih: '+f.name+' (memproses...)'})});
+var H=[],l1W='',l1T='all',l1B='all';
+function initHov(){if(!S.hovInit){S.hov=S.hov||{};S.hov.TSY0007390=['Jumat'];S.hov.TSY0003370=['Kamis'];S.hovInit=1;save()}if(S.hovV!==2){S.hov=S.hov||{};S.hov.TSW0000038=['Rabu','Jumat'];S.hovV=2;if(O.TSW0000038&&!O['TSW0000038@Rabu']){O['TSW0000038@Rabu']=O.TSW0000038;delete O.TSW0000038}save()}}
+function loadH(){try{H=JSON.parse(localStorage.getItem('to_h')||'[]')}catch(x){H=[]}}
+function saveH(){for(var i=0;i<4;i++){try{localStorage.setItem('to_h',JSON.stringify(H));return}catch(x){if(H.length>1)H.shift();else return}}}
+function arch(){
+var any=Object.keys(O).some(function(k){var o=O[k]||{};return Object.keys(o).some(function(b){return o[b]!==0})});
+if(!any)return false;
+var M=VS(),st={};
+Object.keys(M).forEach(function(id){var v=M[id],o=O[id]||{},d=st[v.kode]||(st[v.kode]={kode:v.kode,nama:v.nama,t:v.terr||TER||'',hari:[],it:{}});
+if(v.hari&&d.hari.indexOf(v.hari)<0)d.hari.push(v.hari);
+v.items.forEach(function(it){var b=bi(it.b),q=o[it.b]||0,e=d.it[it.b]||(d.it[it.b]={p:0,s:0,k:0,v:0,c:b.kat,n:b.nama});e.p+=it.pa;e.s+=q*b.isi;e.k+=q;e.v+=q*b.harga})});
+Object.keys(st).forEach(function(k){Object.keys(st[k].it).forEach(function(b){var e=st[k].it[b];if(!e.p&&!e.s)delete st[k].it[b]})});
+H.push({id:Date.now(),at:Date.now(),f:(S.meta&&S.meta.f)||'',st:st});
+if(H.length>12)H.shift();
+saveH();return true}
+function wkLabel(w){return 'Disimpan '+new Date(w.at).toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'})+(w.f?' \u00b7 '+w.f:'')}
+function Hv(){var tt=vt();return H.map(function(w){var st={};Object.keys(w.st).forEach(function(k){var d=w.st[k],ti=d.t||((S.stores[k]&&S.stores[k].terr)||'');if(!tt||ti===tt)st[k]=d});return{id:w.id,at:w.at,f:w.f,st:st}}).filter(function(w){return Object.keys(w.st).length>0})}
+function renderL1(){
+$('ttl').textContent='L1W Actual';$('sum').hidden=true;
+var el=$('v-l1w'),HV=Hv();
+if(!HV.length){$('tb').innerHTML='';el.innerHTML='<div class="card"><b>Belum ada riwayat L1W'+(vt()?' untuk teritori '+esc(vt()):'')+'</b><p class="mt">Riwayat muncul setelah supervisor mengunggah sales plan minggu berikutnya. Order minggu ini otomatis tersimpan di sini sebagai L1W.</p></div>';return}
+var wk=HV.filter(function(w){return String(w.id)===String(l1W)})[0]||HV[HV.length-1];l1W=wk.id;
+var tks=Object.keys(wk.st).sort(function(a,b){return wk.st[a].nama<wk.st[b].nama?-1:1}),brs={};
+tks.forEach(function(k){Object.keys(wk.st[k].it).forEach(function(b){brs[b]=1})});
+var bl=Object.keys(brs).sort();
+if(l1T!=='all'&&!wk.st[l1T])l1T='all';if(l1B!=='all'&&!brs[l1B])l1B='all';
+$('tb').innerHTML='<select id="lw">'+HV.slice().reverse().map(function(w){return'<option value="'+w.id+'"'+(w.id===wk.id?' selected':'')+'>'+esc(wkLabel(w))+'</option>'}).join('')+'</select><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px"><select id="lt"><option value="all">Semua toko</option>'+tks.map(function(k){return'<option value="'+esc(k)+'"'+(l1T===k?' selected':'')+'>'+esc(wk.st[k].nama)+'</option>'}).join('')+'</select><select id="lb"><option value="all">Semua brand</option>'+bl.map(function(b){return'<option value="'+esc(b)+'"'+(l1B===b?' selected':'')+'>'+esc(b)+'</option>'}).join('')+'</select></div>';
+$('lw').onchange=function(e){l1W=e.target.value;renderL1()};$('lt').onchange=function(e){l1T=e.target.value;renderL1()};$('lb').onchange=function(e){l1B=e.target.value;renderL1()};
+var rows=[];
+if(l1T==='all'){tks.forEach(function(k){var d=wk.st[k],r={t:d.nama,s2:d.kode+(d.hari.length?' \u00b7 '+d.hari.join(' + '):''),p:0,s:0,k:0,v:0};Object.keys(d.it).forEach(function(b){if(l1B!=='all'&&b!==l1B)return;var e=d.it[b];r.p+=e.p;r.s+=e.s;r.k+=e.k;r.v+=e.v});if(r.p||r.s)rows.push(r)})}
+else{var d=wk.st[l1T];Object.keys(d.it).forEach(function(b){if(l1B!=='all'&&b!==l1B)return;var e=d.it[b];rows.push({t:b,s2:e.n,c:e.c,p:e.p,s:e.s,k:e.k,v:e.v})})}
+rows.sort(function(a,b){return b.s-a.s});
+var T={p:0,s:0,v:0};rows.forEach(function(r){T.p+=r.p;T.s+=r.s;T.v+=r.v});
+var tv=T.s-T.p,tp=T.p>0?Math.round(T.s/T.p*100):0;
+var h='<div class="card"><div class="mt">L1W Actual \u00b7 '+(l1T==='all'?'semua toko':esc(wk.st[l1T].nama))+' \u00b7 '+(l1B==='all'?'semua brand':esc(l1B))+'</div><div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-size:24px">'+fmt(T.s)+' stick</b><b>'+tp+'%</b></div><div class="bar"><i style="width:'+Math.max(0,Math.min(100,tp))+'%"></i></div><div class="mt" style="margin-top:6px">Sales plan '+fmt(T.p)+' stick \u00b7 <b style="color:'+vc(tv)+'">Var '+vr(tv)+'</b> \u00b7 '+rp(T.v)+'</div></div><div class="card" style="padding:2px 12px">';
+rows.forEach(function(r){var p=r.p>0?Math.round(r.s/r.p*100):0,v=r.s-r.p;
+h+='<div class="row"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div style="min-width:0"><b>'+esc(r.t)+'</b>'+(r.c?' <span class="tag t-'+r.c+'">'+CL[r.c]+'</span>':'')+'<div class="mt">'+esc(r.s2)+'</div></div><div style="text-align:right"><b style="font-size:17px">'+fmt(r.s)+'</b><div class="mt">stick</div></div></div><div class="mt" style="margin-top:4px">Plan '+fmt(r.p)+' \u00b7 '+p+'% \u00b7 <b style="color:'+vc(v)+'">Var '+vr(v)+'</b>'+(l1T!=='all'?' \u00b7 '+fmt(r.k)+' bks':'')+'</div><div class="bar"><i style="width:'+Math.max(0,Math.min(100,p))+'%;background:'+(v<0?'var(--rd)':'var(--ac)')+'"></i></div></div>'});
+if(!rows.length)h+='<div class="row mt">Tidak ada data untuk filter ini</div>';
+el.innerHTML=h+'</div><button id="lx" style="width:100%;color:var(--rd)">Hapus minggu ini dari riwayat</button>';
+$('lx').onclick=function(){arm($('lx'),function(){H=H.filter(function(w){return w.id!==wk.id});l1W='';saveH();renderL1()})}}
+var kzOF=false;
+function kzApply(b){var snap={},n=0,bks=0;Object.keys(O).forEach(function(id){var o=O[id];if(o&&o[b]>0){snap[id]=o[b];bks+=o[b];n++;o[b]=0}});S.kz=S.kz||{};S.kz[b]={snap:snap,n:n,bks:bks};save();return S.kz[b]}
+function kzOpen(b,rs){var z=S.kz&&S.kz[b];if(!z)return;if(rs)Object.keys(z.snap).forEach(function(id){O[id]=O[id]||{};if(!(O[id][b]>0))O[id][b]=z.snap[id]});delete S.kz[b];save()}
+function renderKZ(){
+var e=$('kz');if(!e)return;
+var u={};Object.keys(S.stores).forEach(function(k){S.stores[k].items.forEach(function(it){u[it.b]=1})});
+var bl=Object.keys(u).sort().filter(function(b){return!(S.kz&&S.kz[b])}),kl=Object.keys(S.kz||{});
+e.innerHTML='<details class="card"'+(kzOF?' open':'')+'><summary><b>SKU kosong gudang'+(kl.length?' ('+kl.length+')':'')+'</b></summary><p class="mt" style="margin:6px 0">Pilih SKU yang stok gudangnya kosong. Order SKU itu di semua toko otomatis jadi 0 dan input barunya dikunci 0 (retur tetap bisa).</p><div style="display:flex;gap:6px"><select id="kzs" style="flex:1"><option value="">Pilih SKU</option>'+bl.map(function(b){return'<option value="'+esc(b)+'">'+esc(b)+'</option>'}).join('')+'</select><button class="p" id="kzb">Nolkan</button></div><div id="kzm"></div>'+kl.map(function(b){var z=S.kz[b];return'<div class="row"><b>'+esc(b)+'</b> <span class="tag" style="background:var(--rdb);color:var(--rd)">KOSONG</span><div class="mt">'+z.n+' toko dinolkan \u00b7 '+fmt(z.bks)+' bks</div><div style="display:flex;gap:6px;margin-top:6px"><button data-kz="'+esc(b)+'" data-m="open">Buka lagi</button><button data-kz="'+esc(b)+'" data-m="restore">Buka + kembalikan order</button></div></div>'}).join('')+'</details>';
+$('kzb').onclick=function(){var b=$('kzs').value;if(!b)return;var z=kzApply(b);kzOF=true;renderOrder();$('kzm').innerHTML='<div class="ok" style="margin-top:8px">'+esc(b)+' ditandai kosong. '+z.n+' toko dinolkan ('+fmt(z.bks)+' bungkus).</div>'};
+e.onclick=function(ev){var b=ev.target.dataset.kz,m=ev.target.dataset.m;if(b&&m){kzOpen(b,m==='restore');kzOF=true;renderOrder();$('kzm').innerHTML='<div class="ok" style="margin-top:8px">'+esc(b)+' dibuka lagi'+(m==='restore'?' dan order dikembalikan.':'. Order tetap 0.')+'</div>'}}}
+var TERS=['TTSW001','TTSW002','TTSW003','TTSW004','TTSW005','TTSW006','TTSW010','TTSW039'],SPVC='SPVTSW',TER='',ROLE='',spvT='';
+function vt(){return ROLE==='spv'?spvT:TER}
+function loadT(){var x='';try{x=localStorage.getItem('to_t')||''}catch(e){}ROLE='';TER='';if(x===SPVC)ROLE='spv';else if(TERS.indexOf(x)>-1){ROLE='sales';TER=x}V=null}
+function applyRole(){var lg=$('lg');if(!ROLE){lg.hidden=false;$('out').hidden=true;return false}lg.hidden=true;$('out').hidden=false;var sp=ROLE==='spv';['n1','n4'].forEach(function(i){$(i).hidden=sp});['n2','n3','n6'].forEach(function(i){$(i).hidden=!sp});$('out').textContent=(sp?'Supervisor':TER)+' \u00b7 Keluar';return true}
+function doLogin(){var v=$('lgk').value.trim().toUpperCase().replace(/\s/g,'');
+if(v===SPVC){ROLE='spv';TER='';spvT=''}else if(TERS.indexOf(v)>-1){ROLE='sales';TER=v}else{$('lgm').innerHTML='<div class="err" style="margin-top:10px">Kode tidak dikenal. Periksa lagi kode teritori Anda.</div>';return}
+try{localStorage.setItem('to_t',v)}catch(e){}
+V=null;cur=null;dayF=null;$('lgk').value='';$('lgm').innerHTML='';applyRole();tabTo(ROLE==='spv'?'imp':'order')}
+function logout(){try{localStorage.removeItem('to_t')}catch(e){}ROLE='';TER='';spvT='';V=null;cur=null;applyRole()}
+$('out').onclick=logout;
+async function pack(o){var bs=new Blob([JSON.stringify(o)]).stream().pipeThrough(new CompressionStream('gzip')),u=new Uint8Array(await new Response(bs).arrayBuffer()),s='';for(var i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return'TOPKT1:'+btoa(s)}
+async function unpack(x){x=String(x).trim();if(x.indexOf('TOPKT1:')!==0)throw new Error('Format paket tidak dikenal. Tempel seluruh teks paket dari supervisor.');var b=atob(x.slice(7).replace(/\s/g,'')),u=new Uint8Array(b.length);for(var i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return JSON.parse(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).text())}
+function terrStores(){var T={};Object.keys(S.stores).forEach(function(k){var t=S.stores[k].terr||'-';T[t]=(T[t]||0)+1});return T}
+function mkPkg(t){var ar=[],ix={},st=[];
+Object.keys(S.stores).forEach(function(k){var s=S.stores[k];if(s.terr!==t)return;st.push([s.kode,s.nama,hl(s),s.seg||'',s.items.map(function(i){if(ix[i.b]===undefined){ix[i.b]=ar.length;ar.push(i.b)}return[ix[i.b],Math.round(i.l1*10)/10,Math.round(i.l4*10)/10,Math.round(i.plan*10)/10,Math.round((i.bl||0)*10)/10]})])});
+var bm={};ar.forEach(function(b){var x=bi(b);bm[b]=[x.nama,x.isi,x.kat,x.harga]});
+return{k:'plan',v:1,t:t,at:Date.now(),w:(S.meta&&S.meta.f)||'',b:ar,bm:bm,s:st}}
+function loadPkg(o){if(!o||o.k!=='plan')throw new Error('Ini bukan paket sales plan.');if(ROLE==='sales'&&o.t!==TER)throw new Error('Paket ini untuk '+o.t+', sedangkan Anda login '+TER+'.');
+if(!S.demo)arch();
+var st={},br=S.demo?{}:(S.brands||{});
+Object.keys(o.bm).forEach(function(b){var x=o.bm[b];br[b]={kode:b,nama:x[0],kat:x[2],isi:x[1],harga:x[3]}});
+o.s.forEach(function(r){st[r[0]]={kode:r[0],nama:r[1],hari:r[2],seg:r[3]||'',terr:o.t,items:r[4].map(function(i){return{b:o.b[i[0]],l1:i[1],l4:i[2],plan:i[3],bl:i[4]||0,sk:0,ol:0}})}});
+S={stores:st,brands:br,hari:{},hov:S.hov,hovInit:S.hovInit,hovV:S.hovV,meta:{f:'Paket '+o.t+(o.w?' \u00b7 '+o.w:'')},rcv:S.rcv};O={};cur=null;dayF=null;save();return o.s.length}
+function copyText(txt,ta,msg){var done=function(){msg.innerHTML='<div class="ok" style="margin-top:6px">Tersalin.</div>'};var fb=function(){ta.focus();ta.select();var r=false;try{r=document.execCommand('copy')}catch(x){}if(r)done();else msg.innerHTML='<div class="err" style="margin-top:6px">Gagal menyalin otomatis. Tekan lama teks lalu pilih Salin.</div>'};if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(done,fb);else fb()}
+function boxOut(el,title,txt){el.innerHTML='<div class="card" style="margin-top:8px"><b>'+esc(title)+'</b><div class="mt">'+fmt(txt.length)+' karakter. Salin seluruhnya lalu kirim lewat WhatsApp.</div><textarea class="pa" rows="3" readonly></textarea><button class="p" style="width:100%">Salin</button><div></div></div>';var c=el.firstChild,ta=c.querySelector('textarea'),m=c.lastChild;ta.value=txt;c.querySelector('button').onclick=function(){copyText(txt,ta,m)}}
+function emptySales(){$('ttl').textContent='Data teritori '+TER;$('tb').innerHTML='';$('sum').hidden=true;
+$('v-order').innerHTML='<div class="card"><b>Data teritori '+TER+' belum ada di HP ini</b><p class="mt">Minta paket sales plan teritori Anda ke supervisor, lalu tempel di sini.</p><textarea id="pkt" class="pa" rows="4" placeholder="Tempel paket sales plan"></textarea><button class="p" id="pkb" style="width:100%">Muat paket sales plan</button><div id="pkm"></div></div>';
+$('pkb').onclick=async function(){try{var o=await unpack($('pkt').value),n=loadPkg(o);renderOrder();var m=$('pkm');if(m)m.innerHTML='<div class="ok">Paket dimuat: '+n+' toko.</div>'}catch(x){$('pkm').innerHTML='<div class="err">'+esc(x.message||'Paket tidak terbaca.')+'</div>'}}}
+function renderPK2(){var e=$('pk2');if(!e)return;
+e.innerHTML='<details class="card"><summary><b>Data teritori dan kirim order</b></summary><div style="margin-top:8px"><div class="mt">Data saat ini: '+esc(S.meta?S.meta.f:'-')+'</div><textarea id="pkt" class="pa" rows="3" placeholder="Tempel paket sales plan minggu baru dari supervisor"></textarea><button class="p" id="pkb" style="width:100%">Muat paket sales plan</button><div id="pkm"></div><button id="pko" style="width:100%;margin-top:8px">Kirim order ke supervisor</button><div id="pkr"></div></div></details>';
+$('pkb').onclick=function(){arm($('pkb'),async function(){try{var o=await unpack($('pkt').value),n=loadPkg(o);renderOrder();var m=$('pkm');if(m)m.innerHTML='<div class="ok">Paket dimuat: '+n+' toko. Order minggu lalu masuk riwayat L1W Actual.</div>'}catch(x){$('pkm').innerHTML='<div class="err">'+esc(x.message||'Paket tidak terbaca.')+'</div>'}})};
+$('pko').onclick=async function(){var oo={};Object.keys(VS()).forEach(function(id){var o=O[id]||{},x={};Object.keys(o).forEach(function(b){if(o[b]!==0)x[b]=o[b]});if(Object.keys(x).length)oo[id]=x});
+var n=Object.keys(oo).length;if(!n){$('pkr').innerHTML='<div class="err" style="margin-top:8px">Belum ada order untuk dikirim.</div>';return}
+boxOut($('pkr'),'Order '+TER+' ('+n+' kunjungan)',await pack({k:'ord',v:1,t:TER,at:Date.now(),w:(S.meta&&S.meta.f)||'',o:oo}))}}
+function renderPkl(){var e=$('pkl');if(!e)return;var T=terrStores(),ks=Object.keys(T).sort();
+e.innerHTML=ks.length?ks.map(function(x){return'<div class="row"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div><b>'+esc(x)+'</b><div class="mt">'+T[x]+' toko'+(TERS.indexOf(x)<0?' \u00b7 tidak ada di daftar login':'')+'</div></div><button data-t="'+esc(x)+'">Buat paket</button></div></div>'}).join('')+'<div id="pkq"></div>':'<div class="mt">Import sales plan dan harga dulu.</div>';
+e.onclick=async function(ev){var x=ev.target.dataset.t;if(!x)return;try{boxOut($('pkq'),'Paket '+x,await pack(mkPkg(x)))}catch(er){$('pkq').innerHTML='<div class="err">'+esc(er.message||'Gagal membuat paket. Gunakan Chrome terbaru.')+'</div>'}}}
+function terrStats(){var dm=doneMap(),T={};Object.keys(VS()).forEach(function(k){var v=VS()[k],t=v.terr||'-',d=T[t]||(T[t]={sto:{},done:{},plan:0,stk:0}),o=O[k]||{};d.sto[v.kode]=1;if(dm[v.kode])d.done[v.kode]=1;v.items.forEach(function(it){d.plan+=it.pa;d.stk+=(o[it.b]||0)*bi(it.b).isi})});return T}
+function terrCard(){var T=terrStats(),ks=Object.keys(T).sort();if(!ks.length)return'';var h='<div class="card"><b>Ringkasan per teritori</b>';
+ks.forEach(function(x){var d=T[x],v=d.stk-d.plan,p=d.plan>0?Math.round(d.stk/d.plan*100):0;h+='<div class="row"><div style="display:flex;justify-content:space-between;gap:8px"><b>'+esc(x)+'</b><b style="color:'+vc(v)+'">Var '+vr(v)+'</b></div><div class="mt">'+Object.keys(d.done).length+' dari '+Object.keys(d.sto).length+' toko order \u00b7 Sales plan '+fmt(d.plan)+' \u00b7 Actual '+fmt(d.stk)+' stick \u00b7 '+p+'%</div>'+bar(p,v)+'</div>'});return h+'</div>'}
+function renderMon(){$('ttl').textContent='Monitoring';$('tb').innerHTML='';$('sum').hidden=true;if(spvT){spvT='';V=null}
+var el=$('v-mon'),T=terrStats(),ks=Object.keys(T).sort();
+var h='<div class="card"><b>Terima order dari sales</b><p class="mt" style="margin:4px 0 8px">Tempel paket order yang dikirim sales lewat WhatsApp. Order teritori itu diperbarui dan langsung masuk Summary.</p><textarea id="rct" class="pa" rows="3" placeholder="Tempel paket order dari sales"></textarea><button class="p" id="rcb" style="width:100%">Terima order</button><div id="rcm"></div></div><div class="card"><b>Monitoring teritori</b>';
+if(!ks.length)h+='<div class="mt">Belum ada data. Import sales plan dulu.</div>';
+ks.forEach(function(x){var d=T[x],v=d.stk-d.plan,p=d.plan>0?Math.round(d.stk/d.plan*100):0,r=S.rcv&&S.rcv[x];h+='<div class="row"><div style="display:flex;justify-content:space-between;gap:8px"><b>'+esc(x)+'</b><b>'+p+'%</b></div><div class="mt">'+Object.keys(d.done).length+' dari '+Object.keys(d.sto).length+' toko sudah order \u00b7 Actual '+fmt(d.stk)+' dari '+fmt(d.plan)+' stick \u00b7 <b style="color:'+vc(v)+'">Var '+vr(v)+'</b></div>'+bar(p,v)+'<div class="mt" style="margin-top:4px">'+(r?'Order terakhir diterima '+new Date(r.at).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'Belum ada kiriman order')+'</div></div>'});
+el.innerHTML=h+'</div>';
+$('rcb').onclick=async function(){try{var o=await unpack($('rct').value);if(!o||o.k!=='ord')throw new Error('Ini bukan paket order.');
+Object.keys(O).forEach(function(id){var s=S.stores[id.split('@')[0]];if(s&&s.terr===o.t)delete O[id]});
+var n=0;Object.keys(o.o).forEach(function(id){if(S.stores[id.split('@')[0]]){O[id]=o.o[id];n++}});
+S.rcv=S.rcv||{};S.rcv[o.t]={at:o.at||Date.now(),n:n};save();renderMon();$('rcm').innerHTML='<div class="ok">Order '+esc(o.t)+' diterima: '+n+' kunjungan.</div>'}catch(x){$('rcm').innerHTML='<div class="err">'+esc(x.message||'Paket tidak terbaca.')+'</div>'}}}
+function arm(b,fn){
+if(b.dataset.a){clearTimeout(+b.dataset.a);b.textContent=b.dataset.t;delete b.dataset.a;fn();return}
+b.dataset.t=b.textContent;b.textContent='Tap lagi untuk konfirmasi hapus';
+b.dataset.a=setTimeout(function(){b.textContent=b.dataset.t;delete b.dataset.a},3000)}
+function buildRekap(keys){
+var d=new Date().toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric'});
+var out=[],T={plan:0,stk:0,val:0,n:0};
+keys.forEach(function(k){var s=VS()[k],o=O[k]||{},ls=[],c=calc(k);
+s.items.forEach(function(it){var q=o[it.b]||0;if(q!==0){var b=bi(it.b);ls.push(it.b+' '+b.nama+': '+q+' bks'+(q<0?' (RETUR)':'')+' - '+rp(q*b.harga))}});
+if(!ls.length)return;
+T.n++;T.plan+=c.plan;T.stk+=c.stk;T.val+=c.val;
+var p=c.plan>0?Math.round(c.stk/c.plan*100):0;
+out.push('*'+T.n+'. '+s.nama+(s.n>1?' - '+s.hari:'')+' ('+s.kode+')*\n'+ls.join('\n')+'\nTOTAL: '+rp(c.val))});
+if(!out.length)return'';
+var tp=T.plan>0?Math.round(T.stk/T.plan*100):0;
+return'*ORDER SALES*\n'+d+'\n\n'+out.join('\n\n')}
+function showWA(keys){
+var t=buildRekap(keys),w=$('wa');
+if(!t){w.innerHTML='<div class="err" style="margin-bottom:10px">Belum ada order untuk direkap. Isi jumlah bungkus dulu.</div>';return}
+w.innerHTML='<div class="card"><b>Pratinjau rekap</b><textarea id="wt" readonly rows="10" style="width:100%;margin:8px 0;font:13px/1.4 ui-monospace,monospace;background:var(--bg);color:var(--tx);border:1px solid var(--ln);border-radius:8px;padding:8px"></textarea><div style="display:flex;gap:8px"><button class="p" id="wc" style="flex:1">Salin</button><a id="ww" target="_blank" rel="noopener" href="#" style="flex:1;text-align:center;padding:9px;border:1px solid var(--ln);border-radius:8px;color:var(--tx);text-decoration:none">Buka WhatsApp</a></div><div id="wm"></div></div>';
+var ta=$('wt');ta.value=t;
+$('ww').href='https://wa.me/?text='+encodeURIComponent(t);
+$('wc').onclick=function(){
+var done=function(){$('wm').innerHTML='<div class="ok">Rekap tersalin. Tempel di WhatsApp.</div>'};
+var fb=function(){ta.focus();ta.select();var r=false;try{r=document.execCommand('copy')}catch(x){}if(r)done();else $('wm').innerHTML='<div class="err">Gagal menyalin otomatis. Tekan lama teks di atas lalu pilih Salin.</div>'};
+if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,fb);else fb()};
+w.scrollIntoView({behavior:'smooth',block:'nearest'})}
+var HR=['Senin','Selasa','Rabu','Kamis','Jumat','Sabtu','Minggu'],DN=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'],dayF=null;
+function nh(v){var s=nk(v),M=[['senin','mon'],['selasa','tue'],['rabu','wed'],['kamis','thu'],['jumat','jumaat','fri'],['sabtu','sat'],['minggu','ahad','sun']];
+for(var i=0;i<7;i++)for(var j=0;j<M[i].length;j++)if(s.indexOf(M[i][j])===0)return HR[i];
+var n=parseInt(s,10);if(n>=1&&n<=7)return HR[n-1];return''}
+function daysOf(){var s={};Object.keys(VS()).forEach(function(k){s[VS()[k].hari||'Tanpa hari']=1});return HR.filter(function(h){return s[h]}).concat(s['Tanpa hari']?['Tanpa hari']:[])}
+function hasDay(){return daysOf().some(function(d){return d!=='Tanpa hari'})}
+function dayChips(sel){if(!hasDay())return'';return['Semua'].concat(daysOf()).map(function(d){var v=d==='Semua'?'all':d;return'<button class="chip'+(sel===v?' on':'')+'" data-d="'+v+'">'+d+'</button>'}).join('')}
+var blStore='all';
+function storeBl(kode){var b=0;Object.keys(VS()).forEach(function(i){if(VS()[i].kode===kode)b+=calc(i,true).bl});return b}
+function blData(){var A={};
+Object.keys(VS()).forEach(function(k){var v=VS()[k];if(blStore!=='all'&&v.kode!==blStore)return;var o=O[k]||{};
+v.items.forEach(function(it){var b=bi(it.b),a=A[it.b]||(A[it.b]={k:it.b,b:b,bl:0,plan:0,l4:0,l1:0,stk:0});a.bl+=it.ba;a.plan+=it.pa;if(v.idx===0){a.l4+=it.l4;a.l1+=it.l1}a.stk+=(o[it.b]||0)*b.isi})});
+return Object.keys(A).map(function(k){return A[k]}).filter(function(a){return a.bl||a.plan||a.stk}).sort(function(x,y){return y.bl-x.bl})}
+function blHead(){var L=blData(),T={bl:0,plan:0,stk:0};L.forEach(function(a){T.bl+=a.bl;T.plan+=a.plan;T.stk+=a.stk});
+var seen={},ar=[];Object.keys(VS()).forEach(function(k){var v=VS()[k];if(!seen[v.kode]){seen[v.kode]=1;ar.push([v.kode,v.nama])}});ar.sort(function(x,y){return x[1]<y[1]?-1:1});
+return'<div class="mt">Baseline by Brand</div><select id="bls" style="margin-top:6px"><option value="all">Semua toko</option>'+ar.map(function(x){return'<option value="'+esc(x[0])+'"'+(blStore===x[0]?' selected':'')+'>'+esc(x[1])+'</option>'}).join('')+'</select><div style="margin-top:8px;font-weight:600">Baseline '+fmt(T.bl)+' stick</div><div class="mt" style="margin-top:2px">Sales plan '+fmt(T.plan)+' \u00b7 Actual '+fmt(T.stk)+' stick \u00b7 '+L.length+' brand</div>'}
+function blList(){var L=blData();
+if(!L.length)return'<div class="sr mt">Belum ada data baseline. Pastikan file sales plan memuat kolom Baseline.</div>';
+return'<div style="padding:2px 12px">'+L.map(function(a){return'<div class="row"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div style="min-width:0"><b>'+esc(a.k)+'</b> <span class="tag t-'+a.b.kat+'">'+CL[a.b.kat]+'</span></div><div style="text-align:right"><b style="font-size:17px">'+fmt(a.bl)+'</b> <span class="mt">stick</span></div></div><div class="mt" style="margin-top:2px">Baseline '+fmt(a.bl/a.b.isi)+' bks \u00b7 Plan '+fmt(a.plan)+' \u00b7 Avg L4W '+fmt(a.l4)+' \u00b7 ACT W-1 '+fmt(a.l1)+' \u00b7 Actual '+fmt(a.stk)+' stick</div></div>'}).join('')+'</div>'}
+function ordChips(sel){var d1={},h2=false;Object.keys(VS()).forEach(function(k){var v=VS()[k];if(cls(v)==='2x')h2=true;else d1[v.hari||'Tanpa hari']=1});
+var ds=HR.filter(function(h){return d1[h]}),it=[['all','Semua']].concat(ds.map(function(d){return[d,d]}));
+if(d1['Tanpa hari']&&ds.length)it.push(['Tanpa hari','Tanpa hari']);
+if(h2)it.push(['2x','Toko 2x Kiriman']);it.push(['bl','Baseline by Brand']);
+if(!ds.length&&!h2)return'';
+return it.map(function(x){return'<button class="chip'+(sel===x[0]?' on':'')+'" data-d="'+x[0]+'">'+x[1]+'</button>'}).join('')}
+function xhead(){var pl=0,tot=0,ks={};Object.keys(VS()).forEach(function(k){var s=VS()[k];if(cls(s)!=='2x')return;var c=calc(k,true);pl+=c.plan;tot+=c.stk;ks[s.kode]=1});var v=tot-pl,p=pl>0?Math.round(tot/pl*100):0;return'<div class="gh"><span>Toko 2x Kiriman \u00b7 '+Object.keys(ks).length+' toko</span><span style="color:'+vc(v)+'">'+p+'% \u00b7 Var '+vr(v)+'</span></div>'}
+function renderDC(){var e=$('dc');if(!e)return;e.innerHTML=ordChips(dayF);e.onclick=function(ev){var c=ev.target.dataset.d;if(c){dayF=c;renderOrder()}}}
+function hi(k){var i=HR.indexOf(VS()[k].hari);return i<0?7:i}
+function ghead(hn){if(!hasDay())return'';var plan=0,stk=0,n=0;Object.keys(VS()).forEach(function(k){var s=VS()[k];if(cls(s)==='2x'||(s.hari||'Tanpa hari')!==hn)return;var c=calc(k);plan+=c.plan;stk+=c.stk;n++});var v=stk-plan,p=plan>0?Math.round(stk/plan*100):0;return'<div class="gh"><span>'+hn+' · '+n+' toko</span><span style="color:'+vc(v)+'">'+p+'% · Var '+vr(v)+'</span></div>'}
+function skuCard(keys){
+if(sumBrand==='all')return'';
+var D={},b=bi(sumBrand),dmS=doneMap();
+keys.forEach(function(k){if(sumStore!=='all'&&sumStore!==k)return;var v=VS()[k];if(!inGrp(k,dmS))return;
+var it=v.items.filter(function(i){return i.b===sumBrand})[0];if(!it)return;
+var q=(O[k]||{})[sumBrand]||0,d=D[v.kode]||(D[v.kode]={kode:v.kode,nama:v.nama,hari:[],plan:0,stk:0,bks:0,val:0});
+if(v.hari&&d.hari.indexOf(v.hari)<0)d.hari.push(v.hari);d.plan+=it.pa;d.stk+=q*b.isi;d.bks+=q;d.val+=q*b.harga});
+var ks=Object.keys(D),yes=ks.filter(function(k){return D[k].bks!==0}).sort(function(x,y){return D[y].stk-D[x].stk}),no=ks.filter(function(k){return D[k].bks===0&&D[k].plan>0}).sort(function(x,y){return D[y].plan-D[x].plan});
+var T={bks:0,stk:0,val:0};yes.forEach(function(k){T.bks+=D[k].bks;T.stk+=D[k].stk;T.val+=D[k].val});
+var h='<div class="card"><b>Toko yang order '+esc(sumBrand)+'</b><div class="mt">'+esc(b.nama)+' \u00b7 isi '+b.isi+' \u00b7 '+rp(b.harga)+'/bks</div><div style="margin-top:6px;font-size:14px"><b>'+yes.length+' toko</b> order \u00b7 '+fmt(T.bks)+' bks \u00b7 '+fmt(T.stk)+' stick \u00b7 '+rp(T.val)+'</div><div class="chips"><button class="chip'+(sumOrd==='yes'?' on':'')+'" data-o="yes">Sudah order ('+yes.length+')</button><button class="chip'+(sumOrd==='no'?' on':'')+'" data-o="no">Belum order ('+no.length+')</button></div>';
+var L=sumOrd==='yes'?yes:no;
+L.forEach(function(k){var d=D[k],v=d.stk-d.plan,p=d.plan>0?Math.round(d.stk/d.plan*100):0,hs=d.hari.length?' \u00b7 '+esc(d.hari.join(' + ')):'';
+h+=sumOrd==='yes'?'<div class="row"><div style="display:flex;justify-content:space-between;gap:8px"><div style="min-width:0"><b>'+esc(d.nama)+'</b><div class="mt">'+esc(d.kode)+hs+'</div></div><div style="text-align:right"><b style="font-size:17px">'+fmt(d.bks)+'</b> bks<div class="mt">'+fmt(d.stk)+' stick \u00b7 '+rp(d.val)+'</div></div></div><div class="mt" style="margin-top:4px">Plan '+fmt(d.plan)+' stick \u00b7 '+p+'% \u00b7 <b style="color:'+vc(v)+'">Var '+vr(v)+'</b></div></div>':'<div class="row"><div style="display:flex;justify-content:space-between;gap:8px"><div><b>'+esc(d.nama)+'</b><div class="mt">'+esc(d.kode)+hs+'</div></div><div class="mt" style="text-align:right">Plan '+fmt(d.plan)+' stick<br>'+fmt(d.plan/b.isi)+' bks</div></div></div>'});
+if(!L.length)h+='<div class="row mt">'+(sumOrd==='yes'?'Belum ada toko yang order brand ini':'Semua toko yang punya plan brand ini sudah order')+'</div>';
+return h+'</div>'}
+var MTI0=['TSY0014413','TSW0000387','TSY0009377'];
+function segOf(v){var s=nk(v);if(s.indexOf('nonsigka')>-1||s.indexOf('nonsiga')>-1||s.indexOf('mti')>-1)return'nonsigka';if(s.indexOf('2x')>-1||s.indexOf('duakali')>-1||s.indexOf('kirim2')>-1||s.indexOf('executive2')>-1||s.indexOf('exec2')>-1||s.indexOf('grande')>-1)return'2x';if(s.indexOf('exec')>-1)return'e1';return''}
+function isMTI(s){return s.seg==='nonsigka'||MTI0.indexOf(s.kode)>-1||/tasco|megahdayainti/.test(nk(s.nama))}
+function mtiCard(){
+var D={};
+Object.keys(VS()).forEach(function(k){var v=VS()[k];if(!v.mti)return;var d=D[v.kode]||(D[v.kode]={nama:v.nama,hari:[],plan:0,stk:0}),o=O[k]||{};if(v.hari&&d.hari.indexOf(v.hari)<0)d.hari.push(v.hari);v.items.forEach(function(it){var b=bi(it.b);if(sumCat!=='all'&&b.kat!==sumCat)return;if(sumBrand!=='all'&&it.b!==sumBrand)return;d.plan+=it.pa;d.stk+=(o[it.b]||0)*b.isi})});
+var ks=Object.keys(D);if(!ks.length)return'';
+var T={plan:0,stk:0};ks.forEach(function(k){T.plan+=D[k].plan;T.stk+=D[k].stk});
+var tv=T.stk-T.plan,tp=T.plan>0?Math.round(T.stk/T.plan*100):0;
+var h='<div class="card"><b>Nonsigka</b><div class="mt" style="margin-top:2px">Toko Nonsigka. Di menu Order, toko ini tetap masuk hari kunjungan.</div><div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:8px"><b style="font-size:20px">'+tp+'%</b><b style="color:'+vc(tv)+'">Var '+vr(tv)+' stick</b></div><div class="bar"><i style="width:'+Math.max(0,Math.min(100,tp))+'%;background:'+(tv<0?'var(--rd)':'var(--ac)')+'"></i></div><div class="mt" style="margin-top:6px">'+ks.length+' toko \u00b7 Sales plan '+fmt(T.plan)+' \u00b7 Actual '+fmt(T.stk)+' stick</div>';
+ks.forEach(function(k){var d=D[k],v=d.stk-d.plan,p=d.plan>0?Math.round(d.stk/d.plan*100):0;
+h+='<div class="row"><div style="display:flex;justify-content:space-between;gap:8px"><b>'+esc(d.nama)+'</b><b style="color:'+vc(v)+'">Var '+vr(v)+'</b></div><div class="mt">'+esc(d.hari.join(' + '))+' \u00b7 Sales plan '+fmt(d.plan)+' \u00b7 Actual '+fmt(d.stk)+' stick \u00b7 '+p+'%</div><div class="bar"><i style="width:'+Math.max(0,Math.min(100,p))+'%;background:'+(v<0?'var(--rd)':'var(--ac)')+'"></i></div></div>'});
+return h+'</div>'}
+function dxCard(){
+var D={};
+Object.keys(VS()).forEach(function(k){var v=VS()[k];if(cls(v)!=='2x')return;var d=D[v.kode]||(D[v.kode]={nama:v.nama,hari:[],plan:0,stk:0}),o=O[k]||{};d.hari.push(v.hari);v.items.forEach(function(it){var b=bi(it.b);if(sumCat!=='all'&&b.kat!==sumCat)return;if(sumBrand!=='all'&&it.b!==sumBrand)return;d.plan+=it.pa;d.stk+=(o[it.b]||0)*b.isi})});
+var ks=Object.keys(D);if(!ks.length)return'';
+var T={plan:0,stk:0};ks.forEach(function(k){T.plan+=D[k].plan;T.stk+=D[k].stk});
+var tv=T.stk-T.plan,tp=T.plan>0?Math.round(T.stk/T.plan*100):0;
+var h='<div class="card"><b>Toko 2x Kirim</b><div class="mt" style="margin-top:2px">Plan mingguan dihitung satu kali, order dari kedua kiriman dijumlah.</div><div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:8px"><b style="font-size:20px">'+tp+'%</b><b style="color:'+vc(tv)+'">Var '+vr(tv)+' stick</b></div><div class="bar"><i style="width:'+Math.max(0,Math.min(100,tp))+'%;background:'+(tv<0?'var(--rd)':'var(--ac)')+'"></i></div><div class="mt" style="margin-top:6px">'+ks.length+' toko \u00b7 Sales plan '+fmt(T.plan)+' stick</div>';
+ks.forEach(function(k){var d=D[k],v=d.stk-d.plan,p=d.plan>0?Math.round(d.stk/d.plan*100):0;
+h+='<div class="row"><div style="display:flex;justify-content:space-between;gap:8px"><b>'+esc(d.nama)+'</b><b style="color:'+vc(v)+'">Var '+vr(v)+'</b></div><div class="mt">'+esc(d.hari.join(' + '))+' \u00b7 Sales plan '+fmt(d.plan)+' stick \u00b7 '+p+'%</div><div class="bar"><i style="width:'+Math.max(0,Math.min(100,p))+'%;background:'+(v<0?'var(--rd)':'var(--ac)')+'"></i></div></div>'});
+return h+'</div>'}
+function hrCard(){var ds=daysOf();if(!hasDay())return'';var D={};
+Object.keys(VS()).forEach(function(k){if(cls(VS()[k])==='2x')return;var s=VS()[k],hn=s.hari||'Tanpa hari',o=O[k]||{},d=D[hn]||(D[hn]={plan:0,stk:0,n:0});d.n++;var pp=0;s.items.forEach(function(it){var b=bi(it.b);if(sumCat!=='all'&&b.kat!==sumCat)return;if(sumBrand!=='all'&&it.b!==sumBrand)return;pp+=it.pa;d.stk+=(o[it.b]||0)*b.isi});d.plan+=pp});
+var h='<div class="card"><b>Summary by hari</b><div class="mt" style="margin-top:2px">Toko 2x Kirim tidak dimasukkan di sini (lihat Ringkasan kelompok toko). Nonsigka ikut dihitung.</div>';
+ds.filter(function(h0){return D[h0]}).forEach(function(hn){var d=D[hn],v=d.stk-d.plan,p=d.plan>0?Math.round(d.stk/d.plan*100):0;
+h+='<div class="row"><div style="display:flex;justify-content:space-between"><b>'+hn+'</b><b style="color:'+vc(v)+'">Var '+vr(v)+' stick</b></div><div class="mt">'+d.n+' toko · Plan '+fmt(d.plan)+' · Order '+fmt(d.stk)+' stick ('+p+'%)</div><div class="bar"><i style="width:'+Math.max(0,Math.min(100,p))+'%;background:'+(v<0?'var(--rd)':'var(--ac)')+'"></i></div></div>'});
+return h+'</div>'}
+function jm(c,m){$('jmsg').innerHTML='<div class="'+c+'">'+esc(m)+'</div>'}
+$('fj').addEventListener('change',function(e){var f=e.target.files[0];if(!f)return;var r=new FileReader();
+r.onload=function(){try{var wb=xr(r.result);var rows=readRows(wb);if(!rows.length)throw new Error('File kosong.');var keys=Object.keys(rows[0]),nks=keys.map(nk),m={};['kt','hr'].forEach(function(k){for(var i=0;i<nks.length;i++){if(AL[k].indexOf(nks[i])>-1){m[k]=keys[i];break}}});if(!m.kt||!m.hr)throw new Error('Kolom belum ditemukan: '+[!m.kt?'Customer Code':'',!m.hr?'Hari Kiriman':''].filter(Boolean).join(', ')+'.');S.hari=S.hari||{};var n=0,seen={};rows.forEach(function(x){var k=String(x[m.kt]).trim(),ds=nhl(x[m.hr]);if(k&&ds.length){if(!seen[k]){seen[k]=1;S.hari[k]=[]}ds.forEach(function(d){if(S.hari[k].indexOf(d)<0)S.hari[k].push(d)});if(S.stores[k])S.stores[k].hari=S.hari[k];if(S.hov)delete S.hov[k];n++}});if(!n)throw new Error('Tidak ada hari yang terbaca. Isi dengan Senin sampai Minggu.');dayF=null;save();render();jm('ok',Object.keys(seen).length+' toko dijadwalkan per hari.')}catch(x){jm('err',x.message||'File tidak bisa dibaca.')}};
+r.onerror=function(){jm('err','File tidak bisa dibuka.')};r.readAsArrayBuffer(f)});
+var sumCat='all',sumStore='all',sumDay='all',sumBrand='all',sumOrd='yes',KD=[];
+function xr(b){if(typeof XLSX==='undefined')throw new Error('Library Excel belum termuat. Cek koneksi internet lalu muat ulang halaman.');return XLSX.read(b,{type:'array'})}
+function hl(s){var o=S.hov&&S.hov[s.kode];if(o&&o.length)return o;return Array.isArray(s.hari)?s.hari:(s.hari?[s.hari]:[])}
+function vsm(){var M={};var vt0=vt();Object.keys(S.stores).forEach(function(k){var s=S.stores[k];if(vt0&&s.terr&&s.terr!==vt0)return;var ds=hl(s).slice().sort(function(a,b){return HR.indexOf(a)-HR.indexOf(b)}),n=ds.length||1,dl=ds.length?ds:[''],ids=dl.map(function(d){return n>1?k+'@'+d:k});
+dl.forEach(function(d,ix){var id=ids[ix],fl=0;for(var j0=0;j0<ix;j0++){var p0=O[ids[j0]];if(p0)Object.keys(p0).forEach(function(b0){fl+=Math.abs(p0[b0]||0)})}
+M[id]={id:id,kode:k,nama:s.nama,hari:d,n:n,idx:ix,mti:isMTI(s),seg:s.seg||'',terr:s.terr||'',items:s.items.map(function(it){var isi=(S.brands[it.b]||{isi:12}).isi,netP=0,retP=0,retC=0,retA=0;
+for(var j=0;j<ids.length;j++){var q=((O[ids[j]]||{})[it.b]||0),st=q*isi,rt=q<0?-st:0;retA+=rt;if(j<ix){netP+=st;retP+=rt}if(j===ix)retC=rt}
+return{b:it.b,plan:ix>0?(fl>0?it.plan-netP:0):it.plan,pa:ix>0?0:it.plan,l4:it.l4,l1:it.l1,bl:it.bl||0,ba:ix>0?0:(it.bl||0),sk:it.sk,ol:it.ol}})}})});return M}
+function VS(){return V||(V=vsm())}
+function nhl(v){var o=[];String(v).split(/[^a-zA-Z0-9'\u2019]+/).forEach(function(t){var d=nh(t);if(d&&o.indexOf(d)<0)o.push(d)});return o.sort(function(a,b){return HR.indexOf(a)-HR.indexOf(b)})}
+var sumGrp='all',GN={e1d:'Executive 1 Done',e1n:'Executive 1 Not Done','2x':'Toko 2x Kirim',ns:'Nonsigka'};
+function cls(v){return v.mti?'ns':((v.n>1||v.seg==='2x')?'2x':'e1')}
+function doneMap(){var d={};Object.keys(VS()).forEach(function(k){var v=VS()[k],o=O[k]||{};if(Object.keys(o).some(function(b){return o[b]!==0}))d[v.kode]=1});return d}
+function grpOf(v,dm){var c=cls(v);return c==='e1'?(dm[v.kode]?'e1d':'e1n'):c}
+function inGrp(k,dm){return sumGrp==='all'||grpOf(VS()[k],dm)===sumGrp}
+function gsum(dm){var G={e1d:{n:{},plan:0,stk:0},e1n:{n:{},plan:0,stk:0},'2x':{n:{},plan:0,stk:0},ns:{n:{},plan:0,stk:0}};
+Object.keys(VS()).forEach(function(k){if(sumStore!=='all'&&sumStore!==k)return;var v=VS()[k],d=G[grpOf(v,dm)],o=O[k]||{};d.n[v.kode]=1;v.items.forEach(function(it){if(sumBrand!=='all'&&it.b!==sumBrand)return;d.plan+=it.pa;d.stk+=(o[it.b]||0)*bi(it.b).isi})});return G}
+function bar(p,v){return'<div class="bar"><i style="width:'+Math.max(0,Math.min(100,p))+'%;background:'+(v<0?'var(--rd)':'var(--ac)')+'"></i></div>'}
+function storeList(dm){var D={};
+Object.keys(VS()).forEach(function(k){if(sumStore!=='all'&&sumStore!==k)return;if(!inGrp(k,dm))return;var v=VS()[k],d=D[v.kode]||(D[v.kode]={nama:v.nama,hari:[],plan:0,stk:0}),o=O[k]||{};if(v.hari&&d.hari.indexOf(v.hari)<0)d.hari.push(v.hari);v.items.forEach(function(it){if(sumBrand!=='all'&&it.b!==sumBrand)return;d.plan+=it.pa;d.stk+=(o[it.b]||0)*bi(it.b).isi})});
+var ks=Object.keys(D);if(!ks.length)return'';
+ks.sort(function(x,y){return sumGrp==='e1n'?D[y].plan-D[x].plan:(D[x].stk-D[x].plan)-(D[y].stk-D[y].plan)});
+var h='<div class="card" style="padding:2px 12px"><div class="row" style="border:0"><b>Toko '+GN[sumGrp]+' ('+ks.length+')</b></div>';
+ks.forEach(function(k){var d=D[k],v=d.stk-d.plan,p=d.plan>0?Math.round(d.stk/d.plan*100):0;
+h+='<div class="row"><div style="display:flex;justify-content:space-between;gap:8px"><div style="min-width:0"><b>'+esc(d.nama)+'</b><div class="mt">'+esc(k)+(d.hari.length?' \u00b7 '+esc(d.hari.join(' + ')):'')+'</div></div><b style="color:'+vc(v)+'">Var '+vr(v)+'</b></div><div class="mt" style="margin-top:2px">Sales plan '+fmt(d.plan)+' \u00b7 Actual '+fmt(d.stk)+' stick \u00b7 '+p+'%</div>'+bar(p,v)+'</div>'});
+return h+'</div>'}
+function renderSum(){
+$('ttl').textContent='Summary';$('sum').hidden=true;
+var el=$('v-sum'),keys=Object.keys(VS());
+if(!keys.length){$('tb').innerHTML='';el.innerHTML='<div class="card"><b>Belum ada data</b><p class="mt">Import sales plan dulu di menu Import Plan.</p></div>';return}
+var dm=doneMap(),cn={e1d:0,e1n:0,'2x':0,ns:0},seen={},tsel=ROLE==='spv'?'<select id="sT" style="margin-bottom:6px"><option value="">Semua teritori</option>'+Object.keys(terrStores()).sort().map(function(x){return'<option value="'+esc(x)+'"'+(spvT===x?' selected':'')+'>'+esc(x)+'</option>'}).join('')+'</select>':'';
+keys.forEach(function(k){var v=VS()[k];if(seen[v.kode])return;seen[v.kode]=1;cn[grpOf(v,dm)]++});
+var bo='';(function(){var u={};Object.keys(S.stores).forEach(function(k){S.stores[k].items.forEach(function(it){u[it.b]=1})});bo=Object.keys(u).sort().map(function(b){return'<option value="'+esc(b)+'"'+(sumBrand===b?' selected':'')+'>'+esc(b)+'</option>'}).join('')})();
+var gc=[['all','Semua']].concat(['e1d','e1n','2x','ns'].map(function(g){return[g,GN[g]+' ('+cn[g]+')']}));
+$('tb').innerHTML=tsel+'<select id="ss"><option value="all">Semua toko</option>'+keys.map(function(k){return'<option value="'+esc(k)+'"'+(sumStore===k?' selected':'')+'>'+esc(VS()[k].nama+(VS()[k].n>1?' ('+VS()[k].hari+')':''))+'</option>'}).join('')+'</select><select id="sb" style="margin-top:6px"><option value="all">Semua brand (cari toko per SKU)</option>'+bo+'</select><div class="chips" id="sg">'+gc.map(function(c){return'<button class="chip'+(sumGrp===c[0]?' on':'')+'" data-g="'+c[0]+'">'+c[1]+'</button>'}).join('')+'</div>';
+if($('sT'))$('sT').onchange=function(e){spvT=e.target.value;V=null;sumStore='all';renderSum()};$('ss').onchange=function(e){sumStore=e.target.value;renderSum()};$('sb').onchange=function(e){sumBrand=e.target.value;renderSum()};
+$('sg').onclick=function(e){var g=e.target.dataset.g;if(g){sumGrp=g;renderSum()}};
+var A={};
+keys.forEach(function(k){if(sumStore!=='all'&&sumStore!==k)return;if(!inGrp(k,dm))return;var o=O[k]||{};VS()[k].items.forEach(function(it){var b=bi(it.b);if(sumBrand!=='all'&&it.b!==sumBrand)return;var a=A[it.b]||(A[it.b]={k:it.b,b:b,plan:0,stk:0,bks:0,val:0}),q=o[it.b]||0;a.plan+=it.pa;a.stk+=q*b.isi;a.bks+=q;a.val+=q*b.harga})});
+var L2=Object.keys(A).map(function(k){var a=A[k];a.v=a.stk-a.plan;return a}).filter(function(a){return a.plan!==0||a.stk!==0}).sort(function(x,y){return x.v-y.v});
+var T={plan:0,stk:0,val:0,ov:0,un:0};
+L2.forEach(function(a){T.plan+=a.plan;T.stk+=a.stk;T.val+=a.val;if(a.v>0)T.ov++;else if(a.v<0)T.un++});
+var tp=T.plan>0?Math.round(T.stk/T.plan*100):0,tv=T.stk-T.plan,h=skuCard(keys),ringH='',totH='',full=(sumGrp==='all'&&sumStore==='all'&&sumBrand==='all');
+if(sumGrp==='all'){var G=gsum(dm);ringH+='<div class="card"><b>Ringkasan kelompok toko</b>';
+['e1d','e1n','2x','ns'].forEach(function(g){var d=G[g],v=d.stk-d.plan,p=d.plan>0?Math.round(d.stk/d.plan*100):0;
+ringH+='<div class="row"><div style="display:flex;justify-content:space-between;gap:8px"><b>'+GN[g]+'</b><b style="color:'+vc(v)+'">Var '+vr(v)+'</b></div><div class="mt">'+Object.keys(d.n).length+' toko \u00b7 Sales plan '+fmt(d.plan)+' \u00b7 Actual '+fmt(d.stk)+' stick \u00b7 '+p+'%</div>'+bar(p,v)+'</div>'});
+ringH+='</div>'}
+totH='<div class="card"><div class="mt">Total '+(sumGrp==='all'?'semua toko':GN[sumGrp])+(sumBrand!=='all'?' \u00b7 '+esc(sumBrand):'')+'</div><div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-size:24px">'+tp+'%</b><b style="color:'+vc(tv)+'">Var '+vr(tv)+' stick</b></div>'+bar(tp,0)+'<div class="mt" style="margin-top:6px">'+fmt(T.stk)+' dari '+fmt(T.plan)+' stick \u00b7 '+rp(T.val)+'</div><div style="margin-top:6px;font-size:14px"><b style="color:var(--rd)">'+T.un+' brand under</b> \u00b7 <b style="color:var(--ac)">'+T.ov+' brand over</b></div></div>';
+h+=(full?totH+(ROLE==='spv'&&!spvT?terrCard():'')+ringH+hrCard():ringH+totH);
+if(sumGrp==='2x')h+=dxCard();
+if(sumGrp==='ns')h+=mtiCard();
+if(sumGrp==='e1d'||sumGrp==='e1n'){var sl=storeList(dm);h+=sl||'<div class="card mt">Belum ada toko di kelompok ini.</div>'}
+if(full)L2.sort(function(x,y){return y.v-x.v});
+h+='<div class="card" style="padding:2px 12px">';
+if(full)h+='<div class="row" style="border:0"><b>Summary by brand</b><div class="mt">Urut dari brand yang over ke yang minus</div></div>';
+L2.forEach(function(a){var p=a.plan>0?Math.round(a.stk/a.plan*100):0,sx=a.v>0?['Over','--acb','--ac']:a.v<0?['Under','--rdb','--rd']:['Pas','--bg','--mt'];
+h+='<div class="row"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div><b>'+esc(a.k)+'</b> <span class="mt">'+esc(a.b.nama)+'</span></div><span class="tag" style="background:var('+sx[1]+');color:var('+sx[2]+')">'+sx[0]+'</span></div><div class="mt" style="margin-top:2px"><span class="tag t-'+a.b.kat+'">'+CL[a.b.kat]+'</span> Plan '+fmt(a.plan)+' \u00b7 Order '+fmt(a.stk)+' stick ('+fmt(a.bks)+' bks)</div><div style="display:flex;justify-content:space-between;margin-top:4px"><b style="color:'+vc(a.v)+'">Var '+vr(a.v)+' stick</b><b>'+p+'%</b></div>'+bar(p,a.v)+'</div>'});
+if(!L2.length)h+='<div class="row mt">Tidak ada brand di kelompok ini</div>';
+el.innerHTML=h+'</div>';el.onclick=function(e){var o=e.target.dataset.o;if(o){sumOrd=o;renderSum()}}}
+function render(){if(tab==='l1w'&&CLOUD&&ROLE==='sales'&&!HL){HL=true;$('ttl').textContent='L1W Actual';$('tb').innerHTML='';$('sum').hidden=true;$('v-l1w').innerHTML='<div class="card mt">Memuat riwayat...</div>';loadHist().then(function(){if(tab==='l1w')renderL1()},function(e){HL=false;$('v-l1w').innerHTML='<div class="err">'+esc(e.message)+'</div>'});return}var f={order:renderOrder,imp:renderImp,hrg:renderHrg,l1w:renderL1,sum:renderSum,mon:renderMon}[tab];f()}
+/* ===== ONLINE: tersambung ke Supabase ===== */
+var SB_URL='https://wigfeukprzdmtjqxnvpl.supabase.co',SB_KEY='sb_publishable_kfar1rkWxn6Za2dFj1KdKw_L5wZZA41',CLOUD=true;
+var TERL=[],PIN='',SESS=null,BID=0,OS={},syT=null,syP=0,syErr='',PEND=false,HL=false,pendT='',lastLoad=0,pollT=null,visOn=false;
+function lsG(k){try{return localStorage.getItem(k)||''}catch(e){return''}}
+function lsS(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function lsD(k){try{localStorage.removeItem(k)}catch(e){}}
+async function rpc(fn,args,tok){var h={'apikey':SB_KEY,'Content-Type':'application/json'};if(tok)h['Authorization']='Bearer '+tok;
+var r;try{r=await fetch(SB_URL+'/rest/v1/rpc/'+fn,{method:'POST',headers:h,body:JSON.stringify(args||{})})}catch(e){throw new Error('Tidak ada koneksi internet.')}
+var tx=await r.text(),j=null;try{j=tx?JSON.parse(tx):null}catch(e){}
+if(!r.ok)throw new Error((j&&(j.message||j.error_description||j.hint))||('Gagal ('+r.status+')'));return j}
+async function authCall(grant,body){var r;try{r=await fetch(SB_URL+'/auth/v1/token?grant_type='+grant,{method:'POST',headers:{'apikey':SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(body)})}catch(e){throw new Error('Tidak ada koneksi internet.')}
+var j={};try{j=await r.json()}catch(e){}
+if(!r.ok){var m=j.error_description||j.msg||j.message||'Login gagal';if(/invalid/i.test(m))m='Email atau kata sandi salah.';throw new Error(m)}return j}
+function saveSess(j){SESS={a:j.access_token,r:j.refresh_token,e:Date.now()+(j.expires_in||3600)*1000};lsS('to_sess',JSON.stringify(SESS))}
+async function spvTok(){if(!SESS){try{SESS=JSON.parse(lsG('to_sess'))}catch(e){SESS=null}}if(!SESS)throw new Error('Sesi supervisor berakhir. Silakan login lagi.');if(SESS.e-Date.now()<60000){var j=await authCall('refresh_token',{refresh_token:SESS.r});saveSess(j)}return SESS.a}
+async function srpc(fn,args){return rpc(fn,args,await spvTok())}
+async function sget(path){var r;try{r=await fetch(SB_URL+'/rest/v1/'+path,{headers:{'apikey':SB_KEY,'Authorization':'Bearer '+await spvTok()}})}catch(e){throw new Error('Tidak ada koneksi internet.')}var j=await r.json();if(!r.ok)throw new Error((j&&j.message)||'Gagal membaca server');return j}
+function setSyn(s){var e=$('syn');if(!e)return;var n=pendRows().length;
+e.textContent=ROLE==='spv'?'Online':(ROLE==='sales'?(s==='busy'?'Menyimpan...':(s==='err'?'Belum tersimpan ('+n+'): cek internet':'Tersimpan di server')):'');
+e.style.color=s==='err'?'var(--rd)':'var(--mt)'}
+function banner(m){var e=$('syn');if(e){e.textContent=m;e.style.color='var(--rd)'}}
+function pendRows(){var rows=[],seen={};Object.keys(O).concat(Object.keys(OS)).forEach(function(id){if(seen[id])return;seen[id]=1;var a=O[id]||{},b=OS[id]||{},bs={};Object.keys(a).concat(Object.keys(b)).forEach(function(x){bs[x]=1});Object.keys(bs).forEach(function(x){var q=a[x]||0,p=b[x]||0;if(q!==p)rows.push({k:id,b:x,q:q})})});return rows}
+function queueSync(){if(!CLOUD||ROLE!=='sales'||!BID)return;setSyn('busy');clearTimeout(syT);syT=setTimeout(doSync,700)}
+async function doSync(){if(syP)return;var rows=pendRows();if(!rows.length){setSyn('ok');return}syP=1;
+try{for(var i=0;i<rows.length;i+=300){var ch=rows.slice(i,i+300);await rpc('sales_set',{p_terr:TER,p_pin:PIN,p_rows:ch});ch.forEach(function(r){OS[r.k]=OS[r.k]||{};if(r.q===0)delete OS[r.k][r.b];else OS[r.k][r.b]=r.q})}syErr='';lsS('to_os',JSON.stringify(OS));setSyn('ok')}
+catch(e){syErr=e.message;setSyn('err')}
+syP=0;if(syErr){clearTimeout(syT);syT=setTimeout(function(){syErr='';doSync()},10000)}else if(pendRows().length)queueSync()}
+function applyServer(d){var st={},br={};
+(d.brands||[]).forEach(function(b){br[b.kode]={kode:b.kode,nama:b.nama||b.kode,kat:b.kat||'others',isi:b.isi||12,harga:+b.harga||0}});
+(d.stores||[]).forEach(function(s){st[s.kode]={kode:s.kode,nama:s.nama,hari:s.hari||[],seg:s.seg||'',terr:s.terr||TER,items:(s.items||[]).map(function(i){return{b:i.b,plan:+i.p||0,l4:+i.l4||0,l1:+i.l1||0,bl:+i.bl||0,sk:0,ol:0}})}});
+var hov={};(d.ov||[]).forEach(function(o){if(o.hari&&o.hari.length)hov[o.kode]=o.hari;if(o.seg&&st[o.kode])st[o.kode].seg=o.seg});
+var kz={};(d.kosong||[]).forEach(function(b){kz[b]={snap:{},n:0,bks:0}});
+BID=d.batch?d.batch.id:0;
+return{stores:st,brands:br,hari:{},hov:hov,hovInit:1,hovV:2,kz:kz,meta:{f:d.batch?d.batch.label:'',id:BID}}}
+async function salesLoad(){setSyn('busy');var d=await rpc('sales_load',{p_terr:TER,p_pin:PIN});
+S=applyServer(d);var oo={};(d.orders||[]).forEach(function(r){(oo[r.k]=oo[r.k]||{})[r.b]=r.q});
+O=oo;OS=JSON.parse(JSON.stringify(oo));lsS('to_os',JSON.stringify(OS));cur=null;V=null;lastLoad=Date.now();HL=false;
+try{localStorage.setItem('to_s',JSON.stringify(S));localStorage.setItem('to_o',JSON.stringify(O))}catch(e){}setSyn('ok')}
+async function spvLoad(){var d=await srpc('spv_plan',{});S=applyServer(d);if(!S.meta.f)S.meta.f='belum ada';PEND=false;await spvOrders();lastLoad=Date.now()}
+async function spvOrders(){var rows=await srpc('spv_orders',{});var oo={},rc={};
+rows.forEach(function(r){(oo[r.k]=oo[r.k]||{})[r.b]=r.q;var c=rc[r.t]||(rc[r.t]={at:0,ks:{}}),a=Date.parse(r.at)||0;if(a>c.at)c.at=a;c.ks[r.k]=1});
+Object.keys(rc).forEach(function(t){rc[t]={at:rc[t].at,n:Object.keys(rc[t].ks).length}});
+O=oo;S.rcv=rc;V=null}
+async function loadHist(){var d=await rpc('sales_history',{p_terr:TER,p_pin:PIN});
+H=(d||[]).map(function(w){var st={};
+(w.stores||[]).forEach(function(s){var x=st[s.kode]={kode:s.kode,nama:s.nama,t:TER,hari:s.hari||[],it:{}};(s.items||[]).forEach(function(i){var b=bi(i.b);x.it[i.b]={p:+i.p||0,s:0,k:0,v:0,c:b.kat,n:b.nama}})});
+(w.orders||[]).forEach(function(r){var s=st[String(r.k).split('@')[0]];if(!s)return;var b=bi(r.b),e=s.it[r.b]||(s.it[r.b]={p:0,s:0,k:0,v:0,c:b.kat,n:b.nama});e.k+=r.q;e.s+=r.q*b.isi;e.v+=r.q*b.harga});
+return{id:w.id,at:Date.parse(w.at)||0,f:w.label,st:st}}).reverse()}
+async function uploadBrands(){var rows=Object.keys(S.brands).map(function(k){var b=S.brands[k];return{kode:b.kode,nama:b.nama||b.kode,isi:b.isi||12,kat:b.kat||'others',harga:b.harga||0}});
+for(var i=0;i<rows.length;i+=200)await srpc('spv_put_brands',{p_rows:rows.slice(i,i+200)});return rows.length}
+async function uploadPlan(label,prog){var st=Object.keys(S.stores).map(function(k){var s=S.stores[k];return{kode:s.kode,nama:s.nama,terr:s.terr||'',seg:s.seg||'',hari:hl(s),items:s.items.map(function(i){return{b:i.b,p:Math.round(i.plan*100)/100,l4:Math.round(i.l4*100)/100,l1:Math.round(i.l1*100)/100,bl:Math.round((i.bl||0)*100)/100}})}});
+prog('Membuat minggu baru di server...');var bid=await srpc('spv_new_batch',{p_label:label});
+for(var i=0;i<st.length;i+=40){prog('Mengunggah toko '+Math.min(i+40,st.length)+' dari '+st.length+'...');await srpc('spv_put_stores',{p_batch:bid,p_rows:st.slice(i,i+40)})}
+prog('Menyimpan harga dan brand...');await uploadBrands();
+prog('Mengaktifkan...');await srpc('spv_activate',{p_batch:bid});return bid}
+function refreshTerr(){rpc('list_territories',{}).then(function(l){TERL=l||[];if(!ROLE)showLogin()}).catch(function(){})}
+function showLogin(){var tl=TERL.length?TERL:TERS.map(function(c){return{code:c,pin:false}});
+$('lgt').innerHTML='<div class="mt" style="text-align:center;margin-bottom:8px">Pilih teritori Anda</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">'+tl.map(function(t){return'<button data-t="'+esc(t.code)+'" data-p="'+(t.pin?'1':'0')+'" style="padding:14px 6px;font-weight:600">'+esc(t.code)+(t.pin?' \ud83d\udd12':'')+'</button>'}).join('')+'</div>'}
+function loadT(){var x=lsG('to_t');ROLE='';TER='';PIN='';if(x==='SPV'&&lsG('to_sess'))ROLE='spv';else if(x&&x!=='SPV'&&/^[A-Za-z0-9 ]{3,20}$/.test(x)){ROLE='sales';TER=x;PIN=lsG('to_pin')}V=null}
+function applyRole(){var lg=$('lg');if(!ROLE){lg.hidden=false;$('out').hidden=true;showLogin();var s=$('syn');if(s)s.textContent='';return false}
+lg.hidden=true;$('out').hidden=false;var sp=ROLE==='spv';['n1','n4'].forEach(function(i){$(i).hidden=sp});['n2','n3','n6'].forEach(function(i){$(i).hidden=!sp});
+$('out').textContent=(sp?'Supervisor':TER)+' \u00b7 '+(sp?'Keluar':'Ganti');setSyn('ok');return true}
+function logout(){clearInterval(pollT);clearTimeout(syT);lsD('to_t');lsD('to_pin');lsD('to_os');if(ROLE==='spv'){lsD('to_sess');SESS=null}
+ROLE='';TER='';PIN='';spvT='';S={stores:{},brands:{}};O={};OS={};H=[];V=null;cur=null;BID=0;lsD('to_s');lsD('to_o');
+$('lgm').innerHTML='';$('lgp').hidden=true;$('lgs').hidden=true;applyRole();refreshTerr()}
+async function enterSales(c,pin){var m=$('lgm');m.innerHTML='<div class="mt" style="text-align:center;margin-top:10px">Memuat data '+esc(c)+'...</div>';
+ROLE='sales';TER=c;PIN=pin;S={stores:{},brands:{}};O={};OS={};V=null;
+try{await salesLoad();lsS('to_t',c);lsS('to_pin',pin);$('lgp').hidden=true;m.innerHTML='';applyRole();cur=null;dayF=null;tabTo('order');startVis()}
+catch(x){ROLE='';TER='';PIN='';m.innerHTML='<div class="err" style="margin-top:10px">'+esc(x.message)+'</div>'}}
+async function doSpvLogin(){var m=$('lgm'),em=$('lge').value.trim(),pw=$('lgw').value;
+if(!em||!pw){m.innerHTML='<div class="err" style="margin-top:10px">Isi email dan kata sandi.</div>';return}
+m.innerHTML='<div class="mt" style="text-align:center;margin-top:10px">Masuk...</div>';
+try{var j=await authCall('password',{email:em,password:pw});saveSess(j);ROLE='spv';TER='';PIN='';spvT='';await spvLoad();lsS('to_t','SPV');$('lgw').value='';m.innerHTML='';$('lgs').hidden=true;applyRole();startPoll();tabTo('imp')}
+catch(x){ROLE='';SESS=null;lsD('to_sess');var t=x.message||'Login gagal';if(/Hanya supervisor/.test(t))t='Akun ini belum terdaftar sebagai supervisor.';m.innerHTML='<div class="err" style="margin-top:10px">'+esc(t)+'</div>'}}
+function startPoll(){clearInterval(pollT);pollT=setInterval(async function(){if(ROLE!=='spv'||PEND||document.hidden)return;if(tab!=='mon'&&tab!=='sum')return;
+var a=document.activeElement;if(a&&/^(SELECT|INPUT|TEXTAREA)$/.test(a.tagName))return;
+try{await spvOrders();if(tab==='mon')monList();else renderSum()}catch(e){var m=$('mts');if(m)m.textContent='Gagal memperbarui: '+e.message}},15000)}
+function startVis(){if(visOn||!document.addEventListener)return;visOn=true;document.addEventListener('visibilitychange',function(){if(document.hidden)return;
+if(ROLE==='sales'&&Date.now()-lastLoad>90000&&!pendRows().length)salesLoad().then(function(){render()}).catch(function(){});
+if(ROLE==='spv'&&!PEND)spvOrders().then(function(){if(tab==='mon')monList();else if(tab==='sum')renderSum()}).catch(function(){})})}
+async function cloudBoot(){refreshTerr();
+if(ROLE==='sales'){try{OS=JSON.parse(lsG('to_os')||'{}')}catch(e){OS={}}
+try{await salesLoad();render()}catch(e){if(/PIN|Teritori tidak/.test(e.message)){logout();return}setSyn('err');banner('Offline: '+e.message)}startVis()}
+else if(ROLE==='spv'){try{await spvLoad();render()}catch(e){if(/Sesi|supervisor/i.test(e.message)){logout();return}banner(e.message)}startPoll();startVis()}}
+function arch(){return false}
+function renderKZ(){var e=$('kz');if(e)e.innerHTML=''}
+function renderPK2(){var e=$('pk2');if(!e)return;
+e.innerHTML='<div class="card" style="padding:10px 12px"><div class="mt">'+esc(TER)+' \u00b7 minggu aktif: <b>'+esc(S.meta&&S.meta.f?S.meta.f:'-')+'</b></div><button id="rld" style="width:100%;margin-top:6px">Muat ulang data dari server</button><div id="rlm"></div></div>';
+$('rld').onclick=reloadSales}
+async function reloadSales(){var m=$('rlm');try{await doSync();await salesLoad();render()}catch(x){if(m)m.innerHTML='<div class="err">'+esc(x.message)+'</div>'}}
+function emptySales(){$('ttl').textContent='Teritori '+TER;$('tb').innerHTML='';$('sum').hidden=true;
+$('v-order').innerHTML='<div class="card"><b>Belum ada sales plan aktif untuk '+esc(TER)+'</b><p class="mt">Supervisor belum mengunggah sales plan minggu ini, atau teritori ini belum punya toko di file. Coba muat ulang nanti.</p><button class="p" id="rld" style="width:100%">Muat ulang data</button><div id="rlm"></div></div>';
+$('rld').onclick=reloadSales}
+function renderHsv(){var e=$('hsv');if(!e)return;
+e.innerHTML='<div class="card"><b>Server online</b><div class="mt" style="margin:4px 0 8px">Harga dan pengaturan brand yang diubah di HP ini harus disimpan ke server supaya semua sales memakainya.</div><button class="p" id="hsb" style="width:100%">Simpan harga ke server</button><div id="hsm"></div></div>';
+$('hsb').onclick=async function(){var m=$('hsm');m.innerHTML='<div class="mt" style="margin-top:6px">Menyimpan...</div>';try{var n=await uploadBrands();m.innerHTML='<div class="ok" style="margin-top:6px">'+n+' brand tersimpan di server.</div>'}catch(x){m.innerHTML='<div class="err" style="margin-top:6px">'+esc(x.message)+'</div>'}}}
+async function loadTpl(T){var el=$('tpl');if(!el)return;
+try{var rows=await sget('territories?select=code,pin&order=code'),m={};rows.forEach(function(r){m[r.code]=r.pin||''});Object.keys(T).forEach(function(c){if(c!=='-'&&!(c in m))m[c]=null});
+var ks=Object.keys(m).sort();
+el.innerHTML=ks.map(function(c){return'<div class="row"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><div><b>'+esc(c)+'</b><div class="mt">'+(T[c]||0)+' toko'+(m[c]===null?' \u00b7 belum ada di daftar login (tekan Simpan)':'')+'</div></div><div style="display:flex;gap:6px"><input type="text" data-p="'+esc(c)+'" value="'+esc(m[c]||'')+'" placeholder="PIN" style="width:90px;padding:6px"><button data-s="'+esc(c)+'">Simpan</button></div></div></div>'}).join('')+(T['-']?'<div class="mt" style="margin-top:6px">'+T['-']+' toko di file tidak punya teritori, jadi tidak terlihat oleh sales.</div>':'');
+el.onclick=async function(ev){var c=ev.target.dataset.s;if(!c)return;var inp=el.querySelector('input[data-p="'+c+'"]'),pin=inp?inp.value.trim():'';
+try{await srpc('spv_set_territory',{p_code:c,p_pin:pin});$('tpm').innerHTML='<div class="ok" style="margin-top:6px">'+esc(c)+(pin?' dikunci dengan PIN.':' terbuka tanpa PIN.')+'</div>';refreshTerr()}catch(x){$('tpm').innerHTML='<div class="err" style="margin-top:6px">'+esc(x.message)+'</div>'}}}
+catch(x){el.innerHTML='<div class="err">'+esc(x.message)+'</div>'}}
+function renderPkl(){var e=$('pkl');if(!e)return;var T=terrStores(),nSt=Object.keys(S.stores).length;
+var h='<div class="card" style="margin-bottom:10px"><b>Server online</b><div class="mt" style="margin:4px 0">Minggu aktif di server: <b>'+esc(S.meta&&S.meta.f?S.meta.f:'belum ada')+'</b></div>';
+if(PEND)h+='<div class="err" style="margin:6px 0">Sales plan baru di HP ini belum diunggah ('+nSt+' toko). Sales belum bisa melihatnya.</div><input type="text" id="upl" value="'+esc(((S.meta&&S.meta.f)||'').replace(/\.xlsx?$/i,''))+'" placeholder="Nama minggu, contoh KPS 52"><button class="p" id="upb" style="width:100%;margin-top:6px">Unggah ke server sebagai minggu baru</button><div id="upm"></div>';
+else h+='<div class="mt">Import file Excel di atas, lalu unggah ke server dari sini.</div>';
+h+='</div><div class="card"><b>Teritori dan PIN</b><p class="mt" style="margin:4px 0 8px">PIN kosong berarti teritori terbuka. Isi PIN supaya hanya yang tahu PIN yang bisa masuk.</p><div id="tpl"><div class="mt">Memuat...</div></div><div style="display:flex;gap:6px;margin-top:8px"><input type="text" id="tnw" placeholder="Tambah kode teritori baru" style="flex:1"><button id="tnb">Tambah</button></div><div id="tpm"></div></div>';
+e.innerHTML=h;
+if($('upb'))$('upb').onclick=async function(){var b=$('upb'),m=$('upm');b.disabled=true;
+try{var lab=$('upl').value.trim()||('Minggu '+new Date().toLocaleDateString('id-ID'));await uploadPlan(lab,function(t){m.innerHTML='<div class="mt" style="margin-top:6px">'+esc(t)+'</div>'});await spvLoad();renderPkl();var m2=$('upm');if(m2)m2.innerHTML='<div class="ok" style="margin-top:6px">Selesai. Sales plan "'+esc(lab)+'" aktif di server dan sales sudah bisa membukanya.</div>'}
+catch(x){m.innerHTML='<div class="err" style="margin-top:6px">'+esc(x.message)+'</div>';b.disabled=false}};
+$('tnb').onclick=async function(){var c=$('tnw').value.trim().toUpperCase();if(!c)return;try{await srpc('spv_set_territory',{p_code:c,p_pin:''});$('tnw').value='';loadTpl(terrStores());refreshTerr()}catch(x){$('tpm').innerHTML='<div class="err">'+esc(x.message)+'</div>'}};
+loadTpl(T)}
+function renderKZs(){var e=$('kzs');if(!e)return;var kl=Object.keys(S.kz||{}),u={};
+Object.keys(S.stores).forEach(function(k){S.stores[k].items.forEach(function(it){u[it.b]=1})});
+var bl=Object.keys(u).sort().filter(function(b){return!(S.kz&&S.kz[b])});
+e.innerHTML='<div class="card"><b>SKU kosong gudang</b><p class="mt" style="margin:4px 0 8px">Pilih SKU yang stok gudangnya kosong. Order SKU itu di semua teritori otomatis jadi 0 dan input barunya dikunci 0 (retur tetap bisa).</p><div style="display:flex;gap:6px"><select id="kzs1" style="flex:1"><option value="">Pilih SKU</option>'+bl.map(function(b){return'<option value="'+esc(b)+'">'+esc(b)+'</option>'}).join('')+'</select><button class="p" id="kzb1">Nolkan</button></div><div id="kzm1"></div>'+kl.map(function(b){return'<div class="row" style="display:flex;justify-content:space-between;align-items:center"><div><b>'+esc(b)+'</b> <span class="tag" style="background:var(--rdb);color:var(--rd)">KOSONG</span></div><button data-kz="'+esc(b)+'">Buka lagi</button></div>'}).join('')+'</div>';
+$('kzb1').onclick=async function(){var b=$('kzs1').value;if(!b)return;try{var n=await srpc('spv_set_kosong',{p_brand:b,p_on:true});S.kz=S.kz||{};S.kz[b]={snap:{},n:n,bks:0};await spvOrders();monList();renderKZs();$('kzm1').innerHTML='<div class="ok" style="margin-top:8px">'+esc(b)+' ditandai kosong. '+n+' baris order dinolkan.</div>'}catch(x){$('kzm1').innerHTML='<div class="err" style="margin-top:8px">'+esc(x.message)+'</div>'}};
+e.onclick=async function(ev){var b=ev.target.dataset.kz;if(!b)return;try{await srpc('spv_set_kosong',{p_brand:b,p_on:false});delete S.kz[b];renderKZs()}catch(x){$('kzm1').innerHTML='<div class="err" style="margin-top:8px">'+esc(x.message)+'</div>'}}}
+function monList(){var el=$('mtl');if(!el)return;var T=terrStats(),ks=Object.keys(T).sort(),h='';
+if(!ks.length)h='<div class="mt">Belum ada data. Unggah sales plan dulu di menu Import Plan.</div>';
+ks.forEach(function(x){var d=T[x],v=d.stk-d.plan,p=d.plan>0?Math.round(d.stk/d.plan*100):0,r=S.rcv&&S.rcv[x];
+h+='<div class="row"><div style="display:flex;justify-content:space-between;gap:8px"><b>'+esc(x)+'</b><b>'+p+'%</b></div><div class="mt">'+Object.keys(d.done).length+' dari '+Object.keys(d.sto).length+' toko sudah order \u00b7 Actual '+fmt(d.stk)+' dari '+fmt(d.plan)+' stick \u00b7 <b style="color:'+vc(v)+'">Var '+vr(v)+'</b></div>'+bar(p,v)+'<div class="mt" style="margin-top:4px">'+(r?'Order terakhir masuk '+new Date(r.at).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'Belum ada order masuk')+'</div></div>'});
+el.innerHTML=h;var m=$('mts');if(m)m.textContent='Diperbarui '+new Date().toLocaleTimeString('id-ID')+' \u00b7 otomatis tiap 15 detik'}
+function renderMon(){$('ttl').textContent='Monitoring';$('tb').innerHTML='';$('sum').hidden=true;if(spvT){spvT='';V=null}
+$('v-mon').innerHTML='<div class="card"><b>Monitoring real time</b><div class="mt" id="mts" style="margin:4px 0 8px"></div><button id="mrf" style="width:100%">Perbarui sekarang</button></div><div id="kzs"></div><div class="card"><b>Monitoring teritori</b><div id="mtl"></div></div>';
+monList();renderKZs();$('mrf').onclick=async function(){try{await spvOrders();monList()}catch(x){$('mts').textContent='Gagal: '+x.message}}}
+$('lgt').onclick=function(e){var c=e.target.dataset.t;if(!c)return;$('lgm').innerHTML='';if(e.target.dataset.p==='1'){pendT=c;$('lgs').hidden=true;$('lgp').hidden=false;$('lgpl').textContent='PIN untuk '+c;$('lgpi').value='';$('lgpi').focus()}else{$('lgp').hidden=true;enterSales(c,'')}};
+$('lgpb').onclick=function(){enterSales(pendT,$('lgpi').value.trim())};
+$('lgpi').onkeydown=function(e){if(e.key==='Enter')$('lgpb').onclick()};
+$('lgv').onclick=function(){$('lgp').hidden=true;$('lgs').hidden=!$('lgs').hidden};
+$('lgsb').onclick=doSpvLogin;$('lgw').onkeydown=function(e){if(e.key==='Enter')doSpvLogin()};
+
+window.addEventListener('error',function(e){var b=document.getElementById('errb');if(!b){b=document.createElement('div');b.id='errb';b.style.cssText='position:fixed;left:8px;right:8px;top:8px;z-index:99;background:#a32d2d;color:#fff;padding:10px;border-radius:8px;font-size:12px';document.body.appendChild(b)}b.textContent='Error: '+(e.message||'tidak diketahui')+' (baris '+(e.lineno||'?')+')'});
+try{load();loadH();initHov();loadT();if(S.demo){S={stores:{},brands:{}};O={};save()}render();cloudBoot()}catch(x){try{localStorage.removeItem('to_s');localStorage.removeItem('to_o')}catch(y){}S={stores:{},brands:{}};O={};cur=null;V=null;render();$('v-order').insertAdjacentHTML('afterbegin','<div class="err" style="margin-bottom:10px">Data lama tidak terbaca dan sudah direset. Silakan import ulang file Anda.</div>')}
+if(applyRole())tabTo(ROLE==='spv'?'imp':'order');
+</script>
+</body>
+</html>
